@@ -50,7 +50,7 @@ jobs:
     strategy:
       matrix:
         PYTHON:
-          - { VERSION: "cp39-abi3", PATH: "/opt/python/cp311-cp311/bin/python", ABI_VERSION: 'cp39' }
+          - { VERSION: "cp311-cp311", PATH: "/opt/python/cp311-cp311/bin/python", ABI_VERSION: 'cp39' }
           - { VERSION: "cp314-cp314t", PATH: "/opt/python/cp314-cp314t/bin/python" }
           - { VERSION: "cp315-cp315t", PATH: "/opt/python/cp315-cp315t/bin/python" }
         MANYLINUX:
