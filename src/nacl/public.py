@@ -271,9 +271,17 @@ class Box(encoding.Encodable, StringFixer):
         parameter or implicitly, when omitted, as part of the ciphertext) and
         returns the plaintext message.
 
-        :param ciphertext: [:class:`bytes`] The encrypted message to decrypt
-        :param nonce: [:class:`bytes`] The nonce used when encrypting the
-            ciphertext
+        When `nonce` is ``None``, `ciphertext` must include the prepended nonce
+        (such as an :class:`~nacl.utils.EncryptedMessage` returned by
+        :meth:`encrypt`). When `nonce` is passed explicitly, `ciphertext` must
+        exclude the prepended nonce (such as ``encrypted.ciphertext``).
+
+        :param ciphertext: [:class:`bytes`] The encrypted message to decrypt,
+            including the prepended nonce if `nonce` is ``None``, or only the
+            ciphertext if `nonce` is provided
+        :param nonce: [:class:`bytes` | ``None``] The nonce used when
+            encrypting the ciphertext, or ``None`` if it is prepended to
+            `ciphertext`
         :param encoder: The encoder used to decode the ciphertext.
         :rtype: [:class:`bytes`]
         """
