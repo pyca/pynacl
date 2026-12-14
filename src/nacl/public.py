@@ -188,6 +188,18 @@ class Box(encoding.Encodable, StringFixer):
     _shared_key: bytes
 
     def __init__(self, private_key: PrivateKey, public_key: PublicKey):
+        """
+        Creates a :class:`~nacl.public.Box` for exchanging encrypted messages
+        between ``private_key`` and ``public_key``.
+
+        :raises nacl.exceptions.TypeError: if ``private_key`` is not a
+            :class:`~nacl.public.PrivateKey` or ``public_key`` is not a
+            :class:`~nacl.public.PublicKey`.
+        :raises nacl.exceptions.RuntimeError: if libsodium rejects the key
+            pair (for example, an all-zero or low-order public key). All
+            PyNaCl exceptions inherit from
+            :class:`~nacl.exceptions.CryptoError`.
+        """
         if not isinstance(private_key, PrivateKey) or not isinstance(
             public_key, PublicKey
         ):

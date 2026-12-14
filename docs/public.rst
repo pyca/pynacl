@@ -162,6 +162,34 @@ he must create a SealedBox using his own private key:
     Kill all kittens
 
 
+Handling untrusted inputs
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When handling keys or ciphertexts received from external sources, wrap
+cryptographic operations (such as :class:`~nacl.public.Box`,
+:meth:`~nacl.public.Box.decrypt`, :class:`~nacl.public.SealedBox`, and
+:meth:`~nacl.public.SealedBox.decrypt`) in
+``try ... except nacl.exceptions.CryptoError`` (see :doc:`exceptions`). For
+example, constructing a :class:`~nacl.public.Box` with an all-zero or
+low-order :class:`~nacl.public.PublicKey` raises
+:class:`~nacl.exceptions.RuntimeError`, which is a subclass of
+:class:`~nacl.exceptions.CryptoError`:
+
+.. testcode::
+
+    import nacl.exceptions
+    from nacl.public import Box, PublicKey
+
+    try:
+        Box(skbob, PublicKey(bytes(PublicKey.SIZE)))
+    except nacl.exceptions.CryptoError:
+        print("Invalid key or ciphertext")
+
+.. testoutput::
+
+    Invalid key or ciphertext
+
+
 Reference
 ---------
 
@@ -212,6 +240,10 @@ Reference
         to encrypt and decrypt messages
     :param public_key: An instance of :class:`~nacl.public.PublicKey` used to
         encrypt and decrypt messages
+    :raises nacl.exceptions.RuntimeError: If libsodium rejects the key pair
+        (for example, when ``public_key`` is all zeros or a low-order
+        Curve25519 point). All PyNaCl exceptions inherit from
+        :class:`~nacl.exceptions.CryptoError`.
 
     .. classmethod:: decode(encoded, encoder)
 
