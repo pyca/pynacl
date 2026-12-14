@@ -1,6 +1,11 @@
 Changelog
 =========
 
+Unreleased
+----------
+* **BACKWARDS INCOMPATIBLE:** Removed support for Python 3.8.
+* **BACKWARDS INCOMPATIBLE:** Removed support for 32-bit Windows.
+
 1.6.2 (2026-01-01)
 ------------------
 * Updated ``libsodium`` to 1.0.20-stable (2025-12-31 build) to resolve
