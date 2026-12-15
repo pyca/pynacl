@@ -217,6 +217,12 @@ def crypto_aead_chacha20poly1305_ietf_decrypt(
     clen = len(ciphertext)
 
     ensure(
+        clen >= crypto_aead_chacha20poly1305_ietf_ABYTES,
+        f"Ciphertext must be at least {crypto_aead_chacha20poly1305_ietf_ABYTES} bytes long",
+        raising=exc.ValueError,
+    )
+
+    ensure(
         clen <= _aead_chacha20poly1305_ietf_CRYPTBYTES_MAX,
         f"Ciphertext must be at most {_aead_chacha20poly1305_ietf_CRYPTBYTES_MAX} bytes long",
         raising=exc.ValueError,
@@ -361,6 +367,12 @@ def crypto_aead_chacha20poly1305_decrypt(
     )
 
     clen = len(ciphertext)
+
+    ensure(
+        clen >= crypto_aead_chacha20poly1305_ABYTES,
+        f"Ciphertext must be at least {crypto_aead_chacha20poly1305_ABYTES} bytes long",
+        raising=exc.ValueError,
+    )
 
     ensure(
         clen <= _aead_chacha20poly1305_CRYPTBYTES_MAX,
@@ -509,6 +521,12 @@ def crypto_aead_xchacha20poly1305_ietf_decrypt(
     clen = len(ciphertext)
 
     ensure(
+        clen >= crypto_aead_xchacha20poly1305_ietf_ABYTES,
+        f"Ciphertext must be at least {crypto_aead_xchacha20poly1305_ietf_ABYTES} bytes long",
+        raising=exc.ValueError,
+    )
+
+    ensure(
         clen <= _aead_xchacha20poly1305_ietf_CRYPTBYTES_MAX,
         f"Ciphertext must be at most {_aead_xchacha20poly1305_ietf_CRYPTBYTES_MAX} bytes long",
         raising=exc.ValueError,
@@ -653,6 +671,12 @@ def crypto_aead_aegis256_decrypt(
     clen = len(ciphertext)
 
     ensure(
+        clen >= crypto_aead_aegis256_ABYTES,
+        f"Ciphertext must be at least {crypto_aead_aegis256_ABYTES} bytes long",
+        raising=exc.ValueError,
+    )
+
+    ensure(
         clen <= _aead_aegis256_CRYPTBYTES_MAX,
         f"Ciphertext must be at most {_aead_aegis256_CRYPTBYTES_MAX} bytes long",
         raising=exc.ValueError,
@@ -794,6 +818,12 @@ def crypto_aead_aegis128l_decrypt(
     )
 
     clen = len(ciphertext)
+
+    ensure(
+        clen >= crypto_aead_aegis128l_ABYTES,
+        f"Ciphertext must be at least {crypto_aead_aegis128l_ABYTES} bytes long",
+        raising=exc.ValueError,
+    )
 
     ensure(
         clen <= _aead_aegis256_CRYPTBYTES_MAX,
@@ -951,6 +981,12 @@ def crypto_aead_aes256gcm_decrypt(
     )
 
     clen = len(ciphertext)
+
+    ensure(
+        clen >= crypto_aead_aes256gcm_ABYTES,
+        f"Ciphertext must be at least {crypto_aead_aes256gcm_ABYTES} bytes long",
+        raising=exc.ValueError,
+    )
 
     ensure(
         clen <= _aead_aegis256_CRYPTBYTES_MAX,
