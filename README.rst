@@ -8,8 +8,8 @@ PyNaCl: Python binding to the libsodium library
 
 PyNaCl is a Python binding to `libsodium`_, which is a fork of the
 `Networking and Cryptography library`_. These libraries have a stated goal of
-improving usability, security and speed. It supports Python 3.8+ as well as
-PyPy 3.
+improving usability, security and speed. It supports Python 3.9+ as well as
+the latest PyPy 3 release.
 
 .. _libsodium: https://github.com/jedisct1/libsodium
 .. _Networking and Cryptography library: https://nacl.cr.yp.to/

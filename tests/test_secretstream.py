@@ -18,7 +18,7 @@ import binascii
 import json
 import os
 import random
-from typing import Optional, Tuple, Union
+from typing import Optional, Union
 
 import pytest
 from _pytest._code import ExceptionInfo
@@ -44,7 +44,7 @@ from nacl.bindings.crypto_secretstream import (
 )
 from nacl.utils import random as randombytes
 
-Chunk = Tuple[int, Optional[bytes], bytes, bytes]
+Chunk = tuple[int, Optional[bytes], bytes, bytes]
 
 
 def read_secretstream_vectors() -> list[tuple[bytes, bytes, list[Chunk]]]:

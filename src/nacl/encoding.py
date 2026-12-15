@@ -14,11 +14,10 @@
 import base64
 import binascii
 from abc import ABCMeta, abstractmethod
-from typing import SupportsBytes, Type
+from typing import SupportsBytes
 
 
-# TODO: when the minimum supported version of Python is 3.8, we can import
-# Protocol from typing, and replace Encoder with a Protocol instead.
+# TODO: Consider replacing the abstract base class with a typing.Protocol.
 class _Encoder(metaclass=ABCMeta):
     @staticmethod
     @abstractmethod
@@ -36,8 +35,8 @@ class _Encoder(metaclass=ABCMeta):
 
 # Functions that use encoders are passed a subclass of _Encoder, not an instance
 # (because the methods are all static). Let's gloss over that detail by defining
-# an alias for Type[_Encoder].
-Encoder = Type[_Encoder]
+# an alias for type[_Encoder].
+Encoder = type[_Encoder]
 
 
 class RawEncoder(_Encoder):

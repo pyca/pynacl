@@ -213,7 +213,8 @@ def test_variants_wrong_params(construction: bytes):
     nonce = b"\x00" * c.NPUB
     key = b"\x00" * c.KEYBYTES
     aad = None
-    c.encrypt(b"", aad, nonce, key)
+    ciphertext = c.encrypt(b"", aad, nonce, key)
+    assert c.decrypt(ciphertext, aad, nonce, key) == b""
     # The first two checks call encrypt with a nonce/key that's too short. Otherwise,
     # the types are fine. (TODO: Should this raise ValueError rather than TypeError?
     # Doing so would be a breaking change.)

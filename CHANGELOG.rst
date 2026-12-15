@@ -1,6 +1,15 @@
 Changelog
 =========
 
+Unreleased
+----------
+* **BACKWARDS INCOMPATIBLE:** Removed support for Python 3.8.
+* **BACKWARDS INCOMPATIBLE:** Removed support for 32-bit Windows.
+* **BACKWARDS INCOMPATIBLE:** Removed support for Intel Macs. macOS wheels
+  now target Apple silicon (macOS 11 or later).
+* **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
+  and run tests only for the latest PyPy version (currently PyPy 3.12).
+
 1.6.2 (2026-01-01)
 ------------------
 * Updated ``libsodium`` to 1.0.20-stable (2025-12-31 build) to resolve
