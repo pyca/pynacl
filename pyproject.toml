@@ -42,6 +42,7 @@ tests = [
     "pytest >=7.4.0",
     "pytest-cov >=2.10.1",
     "pytest-xdist >=3.5.0",
+    "hypothesis>=3.27.0",
 ]
 docs = [
     "sphinx<7",
@@ -118,7 +119,8 @@ warn_return_any = false
 module = [
     "tests.*",
 ]
-# pytest.mark.parametrize uses Any.
+# Some library helpers types' involve `Any`, in particular `pytest.mark.parameterize`
+# and `hypothesis.strategies.sampledfrom`.
 disallow_any_expr = false
 disallow_any_decorated = false
 

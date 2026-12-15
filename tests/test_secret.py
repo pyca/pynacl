@@ -20,6 +20,8 @@ import re
 from typing import TypeVar
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from nacl.encoding import HexEncoder
 from nacl.exceptions import CryptoError
@@ -51,6 +53,43 @@ VECTORS = [
 _BoxType = TypeVar("_BoxType", Aead, SecretBox)
 
 
+def hex_keys(m: type[_BoxType]) -> st.SearchStrategy[bytes]:
+    return st.binary(min_size=m.KEY_SIZE, max_size=m.KEY_SIZE).map(
+        binascii.hexlify
+    )
+
+
+def boxes(m: type[_BoxType]) -> st.SearchStrategy[_BoxType]:
+    return st.binary(min_size=m.KEY_SIZE, max_size=m.KEY_SIZE).map(m)
+
+
+@given(k=hex_keys(Aead))
+def test_aead_creation(k: bytes):
+    Aead(k, encoder=HexEncoder)
+
+
+@given(k=hex_keys(Aead))
+def test_aead_bytes(k: bytes):
+    s = Aead(k, encoder=HexEncoder)
+    assert bytes(s) == s._key == binascii.unhexlify(k)
+
+
+@given(box=boxes(Aead), plaintext=st.binary(), aad=st.binary())
+def test_aead_roundtrip(box: Aead, plaintext: bytes, aad: bytes):
+    assert plaintext == box.decrypt(box.encrypt(plaintext, aad), aad)
+
+
+@given(k=hex_keys(SecretBox))
+def test_secret_box_creation(k: bytes):
+    SecretBox(k, encoder=HexEncoder)
+
+
+@given(k=hex_keys(SecretBox))
+def test_secret_box_bytes(k: bytes):
+    s = SecretBox(k, encoder=HexEncoder)
+    assert bytes(s) == s._key == binascii.unhexlify(k)
+
+
 AEAD_VECTORS = [
     {k: binascii.unhexlify(v) for (k, v) in d.items() if k != "AEAD"}
     for d in xchacha20poly1305_ietf_vectors()
@@ -60,7 +99,6 @@ AEAD_VECTORS = [
 @pytest.mark.parametrize("kv", AEAD_VECTORS, ids=range(len(AEAD_VECTORS)))
 def test_aead_vectors(kv: dict[str, bytes]):
     box = Aead(kv["KEY"])
-    assert bytes(box) == kv["KEY"]
     combined = kv["CT"] + kv["TAG"]
     aad, nonce, plaintext = kv["AD"], kv["NONCE"], kv["IN"]
 
@@ -167,18 +205,48 @@ def test_secret_box_encryption_generates_different_nonces(
     assert nonce_0 != nonce_1
 
 
-@pytest.mark.parametrize("cls", (SecretBox, Aead))
-@pytest.mark.parametrize("offset", [-1, 1])
-def test_wrong_lengths(cls: type[_BoxType], offset: int):
-    with pytest.raises(ValueError, match="key must be exactly"):
-        cls(bytes(cls.KEY_SIZE + offset))
+def wrong_length(length: int) -> st.SearchStrategy[bytes]:
+    return st.binary().filter(lambda s: len(s) != length)
 
-    box = cls(bytes(cls.KEY_SIZE))
-    nonce = bytes(cls.NONCE_SIZE + offset)
-    with pytest.raises(ValueError, match="nonce must be exactly"):
-        box.encrypt(b"", nonce=nonce)
-    with pytest.raises(ValueError, match="nonce must be exactly"):
-        box.decrypt(b"", nonce=nonce)
+
+@given(key=wrong_length(Aead.KEY_SIZE))
+def test_aead_wrong_key_length(key: bytes):
+    with pytest.raises(
+        ValueError, match=r"key must be exactly \d+ bytes long"
+    ):
+        Aead(key)
+
+
+@given(box=boxes(Aead), nonce=wrong_length(Aead.NONCE_SIZE))
+def test_aead_wrong_nonce_length(box: Aead, nonce: bytes):
+    with pytest.raises(
+        ValueError, match=r"nonce must be exactly \d+ bytes long"
+    ):
+        box.encrypt(b"", aad=b"", nonce=nonce)
+    with pytest.raises(
+        ValueError, match=r"nonce must be exactly \d+ bytes long"
+    ):
+        box.decrypt(b"", aad=b"", nonce=nonce)
+
+
+@given(key=wrong_length(SecretBox.KEY_SIZE))
+def test_secret_box_wrong_key_length(key: bytes):
+    with pytest.raises(
+        ValueError, match=r"key must be exactly \d+ bytes long"
+    ):
+        SecretBox(key)
+
+
+@given(box=boxes(SecretBox), nonce=wrong_length(SecretBox.NONCE_SIZE))
+def test_secret_box_wrong_nonce_length(box: SecretBox, nonce: bytes):
+    with pytest.raises(
+        ValueError, match=r"nonce must be exactly \d+ bytes long"
+    ):
+        box.encrypt(b"", nonce)
+    with pytest.raises(
+        ValueError, match=r"nonce must be exactly \d+ bytes long"
+    ):
+        box.decrypt(b"", nonce)
 
 
 @pytest.mark.parametrize("cls", (SecretBox, Aead))

@@ -178,6 +178,7 @@ jobs:
         env:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
           CFLAGS: '-arch arm64'
+          LDFLAGS: '-arch arm64'
           ARCHFLAGS: '-arch arm64'
           _PYTHON_HOST_PLATFORM: 'macosx-11.0-arm64'
       - run: venv/bin/pip install -f wheelhouse --no-index pynacl

@@ -19,6 +19,8 @@ import hashlib
 from binascii import hexlify, unhexlify
 
 import pytest
+from hypothesis import given, settings
+from hypothesis.strategies import binary, integers
 
 from nacl import bindings as c
 from nacl.exceptions import BadSignatureError, CryptoError, UnavailableError
@@ -430,22 +432,40 @@ def test_box_seed_keypair_short_seed():
         c.crypto_box_seed_keypair(seed)
 
 
-@pytest.mark.parametrize("size", [0, 15, 16, 17])
-def test_pad_roundtrip(size: int):
-    message = bytes(size)
-    padded = c.sodium_pad(message, 16)
-    assert len(padded) == (size // 16 + 1) * 16
-    assert c.sodium_unpad(padded, 16) == message
-
-
-def test_pad_invalid_blocksize():
+@given(integers(min_value=-2, max_value=0))
+def test_pad_wrong_blocksize(bl_sz):
     with pytest.raises(ValueError):
-        c.sodium_pad(b"x", 0)
+        c.sodium_pad(b"x", bl_sz)
 
 
 def test_unpad_not_padded():
     with pytest.raises(CryptoError):
         c.sodium_unpad(b"x", 8)
+
+
+@given(
+    binary(min_size=0, max_size=2049), integers(min_value=16, max_value=256)
+)
+@settings(max_examples=20)
+def test_pad_sizes(msg: bytes, bl_sz: int):
+    padded = c.sodium_pad(msg, bl_sz)
+    assert len(padded) > len(msg)
+    assert len(padded) >= bl_sz
+    assert len(padded) % bl_sz == 0
+
+
+@given(
+    binary(min_size=0, max_size=2049), integers(min_value=16, max_value=256)
+)
+@settings(max_examples=20)
+def test_pad_roundtrip(msg: bytes, bl_sz: int):
+    padded = c.sodium_pad(msg, bl_sz)
+    assert len(padded) > len(msg)
+    assert len(padded) >= bl_sz
+    assert len(padded) % bl_sz == 0
+    unpadded = c.sodium_unpad(padded, bl_sz)
+    assert len(unpadded) == len(msg)
+    assert unpadded == msg
 
 
 def test_sodium_increment():
