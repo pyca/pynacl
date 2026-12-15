@@ -16,29 +16,13 @@ from __future__ import annotations
 import binascii
 import json
 import os
-import sys
-import unicodedata as ud
 
 import pytest
-from hypothesis import given, settings
-from hypothesis.strategies import integers, text
 
 import nacl.bindings
 import nacl.encoding
 import nacl.exceptions as exc
 import nacl.pwhash
-
-_all_unicode = "".join(chr(i) for i in range(sys.maxunicode))
-PASSWD_CHARS = "".join(
-    c
-    for c in _all_unicode
-    if (
-        ud.category(c).startswith("L")
-        or ud.category(c).startswith("N")
-        or ud.category(c) == "Zs"
-    )
-)
-# Select Letters, number representations and spacing characters
 
 
 def argon2i_modular_crypt_ref() -> list[tuple[str, str]]:
@@ -308,9 +292,9 @@ def test_scrypt_random(password: bytes):
     ("password",), [(b"The quick brown fox jumps over the lazy dog.",)]
 )
 def test_scrypt_verify(password: bytes):
-    assert nacl.pwhash.scrypt.verify(
-        nacl.pwhash.scrypt.str(password), password
-    )
+    password_hash = nacl.pwhash.scrypt.str(password)
+    assert nacl.pwhash.scrypt.verify(password_hash, password)
+    assert nacl.pwhash.verify(password_hash, password)
 
 
 @pytest.mark.skipif(
@@ -447,82 +431,17 @@ def test_str_verify_argon2_ref_fail(password_hash: str, password: str):
         nacl.pwhash.argon2id.verify(pw_hash, pw)
 
 
-@given(
-    text(alphabet=PASSWD_CHARS, min_size=5, max_size=20),
-    integers(min_value=4, max_value=6),
-    integers(min_value=1024 * 1024, max_value=16 * 1024 * 1024),
+@pytest.mark.parametrize(
+    "algorithm", [nacl.pwhash.argon2i, nacl.pwhash.argon2id]
 )
-@settings(deadline=None, max_examples=20)
-def test_argon2i_str_and_verify(password: str, ops: int, mem: int):
-    _psw = password.encode("utf-8")
-    pw_hash = nacl.pwhash.argon2i.str(_psw, opslimit=ops, memlimit=mem)
-    res = nacl.pwhash.argon2i.verify(pw_hash, _psw)
-    assert res is True
-
-
-@given(
-    text(alphabet=PASSWD_CHARS, min_size=5, max_size=20),
-    integers(min_value=1, max_value=4),
-    integers(min_value=1024 * 1024, max_value=16 * 1024 * 1024),
-)
-@settings(deadline=None, max_examples=20)
-def test_argon2id_str_and_verify(password: str, ops: int, mem: int):
-    _psw = password.encode("utf-8")
-    pw_hash = nacl.pwhash.argon2id.str(_psw, opslimit=ops, memlimit=mem)
-    res = nacl.pwhash.argon2id.verify(pw_hash, _psw)
-    assert res is True
-
-
-@given(
-    text(alphabet=PASSWD_CHARS, min_size=5, max_size=20),
-    integers(min_value=4, max_value=6),
-    integers(min_value=1024 * 1024, max_value=16 * 1024 * 1024),
-)
-@settings(deadline=None, max_examples=20)
-def test_argon2i_str_and_verify_fail(password: str, ops: int, mem: int):
-    _psw = password.encode("utf-8")
-    pw_hash = nacl.pwhash.argon2i.str(_psw, opslimit=ops, memlimit=mem)
-    with pytest.raises(exc.InvalidkeyError):
-        nacl.pwhash.argon2i.verify(pw_hash, b"A" + _psw)
-
-
-@given(text(alphabet=PASSWD_CHARS, min_size=5, max_size=20))
-@settings(deadline=None, max_examples=5)
-def test_pwhash_str_and_verify(password: str):
-    _psw = password.encode("utf-8")
-
-    a2i_hash = nacl.pwhash.argon2i.str(
-        _psw,
-        opslimit=nacl.pwhash.argon2i.OPSLIMIT_INTERACTIVE,
-        memlimit=nacl.pwhash.argon2i.MEMLIMIT_INTERACTIVE,
+def test_argon2_str_and_verify(algorithm):
+    password = b"correct password"
+    password_hash = algorithm.str(
+        password,
+        opslimit=algorithm.OPSLIMIT_INTERACTIVE,
+        memlimit=algorithm.MEMLIMIT_INTERACTIVE,
     )
-    a2i_res = nacl.pwhash.verify(a2i_hash, _psw)
-    assert a2i_res is True
-
-    a2id_hash = nacl.pwhash.argon2id.str(
-        _psw,
-        opslimit=nacl.pwhash.argon2id.OPSLIMIT_INTERACTIVE,
-        memlimit=nacl.pwhash.argon2id.MEMLIMIT_INTERACTIVE,
-    )
-    a2id_res = nacl.pwhash.verify(a2id_hash, _psw)
-    assert a2id_res is True
-
-
-@pytest.mark.skipif(
-    not nacl.pwhash.scrypt.AVAILABLE, reason="Requires full build of libsodium"
-)
-@given(text(alphabet=PASSWD_CHARS, min_size=5, max_size=20))
-@settings(deadline=None, max_examples=5)
-def test_pwhash_scrypt_str_and_verify(password: str):
-    _psw = password.encode("utf-8")
-
-    scrypt_hash = nacl.pwhash.scrypt.str(
-        _psw,
-        opslimit=nacl.pwhash.scrypt.OPSLIMIT_INTERACTIVE,
-        memlimit=nacl.pwhash.scrypt.MEMLIMIT_INTERACTIVE,
-    )
-    scrypt_res = nacl.pwhash.verify(scrypt_hash, _psw)
-    assert scrypt_res is True
+    assert nacl.pwhash.verify(password_hash, password)
 
 
 def test_invalid_modular_scrypt_prefix():

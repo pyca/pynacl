@@ -63,7 +63,11 @@ jobs:
           - { NAME: "manylinux_2_28_aarch64", CONTAINER: "cryptography-manylinux_2_28:aarch64", RUNNER: "ubuntu-24.04-arm" }
           - { NAME: "manylinux_2_34_aarch64", CONTAINER: "cryptography-manylinux_2_34:aarch64", RUNNER: "ubuntu-24.04-arm" }
           - { NAME: "musllinux_1_2_aarch64", CONTAINER: "cryptography-musllinux_1_2:aarch64", RUNNER: "ubuntu-24.04-arm" }
-
+        include:
+          - PYTHON: { VERSION: "pp312-pypy312_pp80", PATH: "/opt/python/pp312-pypy312_pp80/bin/python" }
+            MANYLINUX: { NAME: "manylinux_2_34_x86_64", CONTAINER: "cryptography-manylinux_2_34:x86_64", RUNNER: "ubuntu-latest" }
+          - PYTHON: { VERSION: "pp312-pypy312_pp80", PATH: "/opt/python/pp312-pypy312_pp80/bin/python" }
+            MANYLINUX: { NAME: "manylinux_2_34_aarch64", CONTAINER: "cryptography-manylinux_2_34:aarch64", RUNNER: "ubuntu-24.04-arm" }
 
     name: "${{ matrix.PYTHON.VERSION }} for ${{ matrix.MANYLINUX.NAME }}"
     steps:
@@ -85,7 +89,7 @@ jobs:
           ref: ${{ github.event.inputs.version || github.ref }}
           persist-credentials: false
       - run: ${{ matrix.PYTHON.PATH }} -m venv .venv
-      - run: .venv/bin/pip install -U pip wheel cffi build
+      - run: .venv/bin/pip install -U pip wheel "cffi; platform_python_implementation != 'PyPy'" build
         if: ${{ !endsWith(matrix.PYTHON.VERSION, 't') }}
       - run: .venv/bin/pip install -U pip wheel 'cffi>=2.0.0' build
         if: endsWith(matrix.PYTHON.VERSION, 't')
@@ -125,6 +129,7 @@ jobs:
           - VERSION: '3.15t'
             DOWNLOAD_URL: 'https://www.python.org/ftp/python/3.15.0/python-3.15.0-macos11.pkg'
             BIN_PATH: '/Library/Frameworks/PythonT.framework/Versions/3.15/bin/python3.15t'
+          - VERSION: 'pypy-3.12'
     name: "Python ${{ matrix.PYTHON.VERSION }} ${{ matrix.PYTHON.ABI_VERSION }} on macOS"
     steps:
       - uses: actions/checkout@v7.0.1
@@ -132,12 +137,20 @@ jobs:
           # The tag to build or the tag received by the tag event
           ref: ${{ github.event.inputs.version || github.ref }}
           persist-credentials: false
+      - name: Setup PyPy
+        if: startsWith(matrix.PYTHON.VERSION, 'pypy')
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.15'
+          python-version: ${{ matrix.PYTHON.VERSION }}
+      - run: uv venv --seed --python ${{ matrix.PYTHON.VERSION }} venv
+        if: startsWith(matrix.PYTHON.VERSION, 'pypy')
       - run: |
           curl "$PYTHON_DOWNLOAD_URL" -o python.pkg
           sudo installer -pkg python.pkg -target /
         env:
           PYTHON_DOWNLOAD_URL: ${{ matrix.PYTHON.DOWNLOAD_URL }}
-        if: ${{ !endsWith(matrix.PYTHON.VERSION, 't') }}
+        if: matrix.PYTHON.DOWNLOAD_URL && !endsWith(matrix.PYTHON.VERSION, 't')
       - run: |
           curl "$PYTHON_DOWNLOAD_URL" -o python.pkg
           sed "s/PythonTFramework-3.14/PythonTFramework-${PYTHON_VERSION%t}/" .github/config/macos-pkg-choices-freethreaded.xml > freethreaded-choices.xml
@@ -147,8 +160,10 @@ jobs:
           PYTHON_VERSION: ${{ matrix.PYTHON.VERSION }}
         if: endsWith(matrix.PYTHON.VERSION, 't')
       - run: ${{ matrix.PYTHON.BIN_PATH }} -m pip install -U virtualenv
+        if: matrix.PYTHON.BIN_PATH
       - run: ${{ matrix.PYTHON.BIN_PATH }} -m virtualenv venv
-      - run: venv/bin/pip install -U pip wheel cffi build
+        if: matrix.PYTHON.BIN_PATH
+      - run: venv/bin/pip install -U pip wheel "cffi; platform_python_implementation != 'PyPy'" build
         if: ${{ !endsWith(matrix.PYTHON.VERSION, 't') }}
       - run: venv/bin/pip install -U pip wheel 'cffi>=2.0.0' build
         if: endsWith(matrix.PYTHON.VERSION, 't')
@@ -161,10 +176,10 @@ jobs:
             LIBSODIUM_MAKE_ARGS="-j$(sysctl -n hw.ncpu)" venv/bin/python -m build --wheel $PY_LIMITED_API
             mv dist/pynacl*.whl wheelhouse/
         env:
-          MACOSX_DEPLOYMENT_TARGET: '10.10'
-          CFLAGS: '-arch arm64 -arch x86_64'
-          ARCHFLAGS: '-arch arm64 -arch x86_64'
-          _PYTHON_HOST_PLATFORM: 'macosx-10.9-universal2'
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          CFLAGS: '-arch arm64'
+          ARCHFLAGS: '-arch arm64'
+          _PYTHON_HOST_PLATFORM: 'macosx-11.0-arm64'
       - run: venv/bin/pip install -f wheelhouse --no-index pynacl
       - run: |
           venv/bin/python -c "import nacl.signing; key = nacl.signing.SigningKey.generate();signature = key.sign(b'test'); key.verify_key.verify(signature)"
@@ -186,6 +201,8 @@ jobs:
             PYTHON: {VERSION: '3.14t', SODIUM_MSVC_VERSION: 'v143'}
           - WINDOWS: {ARCH: 'x64', SODIUM_ARCH: 'x64', VS_ARCH: 'amd64', IMAGE: 'windows-latest'}
             PYTHON: {VERSION: '3.15t', SODIUM_MSVC_VERSION: 'v143'}
+          - WINDOWS: {ARCH: 'x64', SODIUM_ARCH: 'x64', VS_ARCH: 'amd64', IMAGE: 'windows-latest'}
+            PYTHON: {VERSION: 'pypy-3.12', SODIUM_MSVC_VERSION: 'v143'}
     name: "${{ matrix.PYTHON.VERSION }} ${{ matrix.WINDOWS.ARCH }} ${{ matrix.PYTHON.ABI_VERSION }}"
     steps:
       - uses: actions/checkout@v7.0.1
@@ -209,7 +226,7 @@ jobs:
           echo "LIB=C:/libsodium/${{ matrix.WINDOWS.SODIUM_ARCH }}/release/${{ matrix.PYTHON.SODIUM_MSVC_VERSION }}/static;$LIB" >> $GITHUB_ENV
         shell: bash
 
-      - run: uv pip install wheel cffi build
+      - run: uv pip install wheel "cffi; platform_python_implementation != 'PyPy'" build
         if: ${{ !endsWith(matrix.PYTHON.VERSION, 't') }}
       - run: uv pip install wheel 'cffi>=2.0.0' build
         if: endsWith(matrix.PYTHON.VERSION, 't')

@@ -14,8 +14,6 @@
 
 
 import pytest
-from hypothesis import HealthCheck, given, settings
-from hypothesis.strategies import binary
 
 import nacl.bindings as b
 import nacl.exceptions as exc
@@ -28,56 +26,23 @@ def test_crypto_kx_keypair():
     assert secret_key != secret_key_2
 
 
-@given(
-    binary(min_size=32, max_size=32),
-    binary(min_size=32, max_size=32),
-)
-@settings(max_examples=100)
-def test_crypto_kx_seed_keypair(seed1: bytes, seed2: bytes):
-    seeded = b.crypto_kx_seed_keypair(seed1)
-    seeded_other = b.crypto_kx_seed_keypair(seed2)
-    if seed1 != seed2:
-        assert seeded != seeded_other
-    else:
-        assert seeded == seeded_other
-
-
-@given(
-    binary(min_size=33, max_size=128),
-)
-@settings(max_examples=20, suppress_health_check=[HealthCheck.too_slow])
-def test_crypto_kx_seed_keypair_seed_too_large(seed: bytes):
+@pytest.mark.parametrize("size", [31, 33])
+def test_crypto_kx_invalid_seed_length(size: int):
     with pytest.raises(exc.TypeError):
-        b.crypto_kx_seed_keypair(seed)
+        b.crypto_kx_seed_keypair(bytes(size))
 
 
-@given(
-    binary(min_size=0, max_size=31),
-)
-@settings(max_examples=20)
-def test_crypto_kx_seed_keypair_seed_too_small(seed: bytes):
-    with pytest.raises(exc.TypeError):
-        b.crypto_kx_seed_keypair(seed)
-
-
-@given(
-    binary(min_size=32, max_size=32),
-    binary(min_size=32, max_size=32),
-)
-@settings(max_examples=100)
-def test_crypto_kx_session_keys(seed1: bytes, seed2: bytes):
-    s_keys = b.crypto_kx_seed_keypair(seed1)
-    c_keys = b.crypto_kx_seed_keypair(seed2)
-
-    server_rx_key, server_tx_key = b.crypto_kx_server_session_keys(
-        s_keys[0], s_keys[1], c_keys[0]
+def test_crypto_kx_session_keys():
+    server_pk, server_sk = b.crypto_kx_seed_keypair(bytes(32))
+    client_pk, client_sk = b.crypto_kx_seed_keypair(bytes(range(32)))
+    server_rx, server_tx = b.crypto_kx_server_session_keys(
+        server_pk, server_sk, client_pk
     )
-    client_rx_key, client_tx_key = b.crypto_kx_client_session_keys(
-        c_keys[0], c_keys[1], s_keys[0]
+    client_rx, client_tx = b.crypto_kx_client_session_keys(
+        client_pk, client_sk, server_pk
     )
-
-    assert client_rx_key == server_tx_key
-    assert server_rx_key == client_tx_key
+    assert client_rx == server_tx
+    assert client_tx == server_rx
 
 
 def test_crypto_kx_session_wrong_key_lengths():

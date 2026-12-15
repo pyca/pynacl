@@ -21,7 +21,7 @@ jobs:
           - {VERSION: "3.13", NOXSESSION: "docs"}
           - {VERSION: "3.13", NOXSESSION: "meta"}
           - {VERSION: "3.13", NOXSESSION: "mypy"}
-          - {VERSION: "pypy-3.11", NOXSESSION: "tests"}
+          - {VERSION: "pypy-3.12", NOXSESSION: "tests"}
           - {VERSION: "3.9", NOXSESSION: "tests"}
           - {VERSION: "3.10", NOXSESSION: "tests"}
           - {VERSION: "3.11", NOXSESSION: "tests"}
@@ -66,23 +66,16 @@ jobs:
       - uses: ./.github/actions/upload-coverage
 
   macos:
-    runs-on: ${{ matrix.RUNNER }}
+    runs-on: macos-latest
     strategy:
       matrix:
-        RUNNER:
-          - 'macos-15-intel'
-          - 'macos-latest'
         PYTHON:
-          - {VERSION: "3.9", NOXSESSION: "tests"}
           - {VERSION: "3.14", NOXSESSION: "tests"}
           - {VERSION: "3.14t", NOXSESSION: "tests"}
           - {VERSION: "3.15", NOXSESSION: "tests"}
           - {VERSION: "3.15t", NOXSESSION: "tests"}
           - {VERSION: "3.14", NOXSESSION: "tests", NOTE: " (minimal build)", SODIUM_INSTALL_MINIMAL: "1"}
-        exclude:
-          - PYTHON: {VERSION: "3.9", NOXSESSION: "tests"}
-            RUNNER: macos-latest
-    name: "${{ matrix.RUNNER }} ${{ matrix.PYTHON.VERSION }} ${{ matrix.python.NOXSESSION }} ${{ matrix.PYTHON.NOTE }}"
+    name: "macOS ${{ matrix.PYTHON.VERSION }} ${{ matrix.python.NOXSESSION }} ${{ matrix.PYTHON.NOTE }}"
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Setup python

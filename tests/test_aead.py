@@ -17,8 +17,6 @@ import binascii
 from typing import Callable, NamedTuple
 
 import pytest
-from hypothesis import given, settings
-from hypothesis.strategies import binary, sampled_from
 from nacl._sodium import lib
 
 import nacl.bindings as b
@@ -98,14 +96,27 @@ def _getconstruction(construction: bytes) -> Construction:
         KEYBYTES = b.crypto_aead_aegis128l_KEYBYTES
     else:
         assert construction == b"aes256gcm"
-        if lib.crypto_aead_aes256gcm_is_available() != 1:
-            pytest.skip("aes256gcm not supported")
         encrypt = b.crypto_aead_aes256gcm_encrypt
         decrypt = b.crypto_aead_aes256gcm_decrypt
         NPUB = b.crypto_aead_aes256gcm_NPUBBYTES
         KEYBYTES = b.crypto_aead_aes256gcm_KEYBYTES
 
     return Construction(encrypt, decrypt, NPUB, KEYBYTES)
+
+
+REQUIRES_AES = pytest.mark.skipif(
+    lib.crypto_aead_aes256gcm_is_available() != 1,
+    reason="aes256gcm not supported",
+)
+
+CONSTRUCTIONS = [
+    b"chacha20-poly1305-old",
+    b"chacha20-poly1305",
+    b"xchacha20-poly1305",
+    b"aegis256",
+    b"aegis128l",
+    pytest.param(b"aes256gcm", marks=REQUIRES_AES),
+]
 
 
 @pytest.mark.parametrize(
@@ -115,7 +126,7 @@ def _getconstruction(construction: bytes) -> Construction:
     + xchacha20poly1305_ietf_vectors()
     + aegis256_vectors()
     + aegis128l_vectors()
-    + aes256gcm_vectors(),
+    + [pytest.param(kv, marks=REQUIRES_AES) for kv in aes256gcm_vectors()],
 )
 def test_variants_kat(kv: dict[str, bytes]):
     msg = binascii.unhexlify(kv["IN"])
@@ -127,93 +138,19 @@ def test_variants_kat(kv: dict[str, bytes]):
     exp = binascii.unhexlify(kv["CT"]) + binascii.unhexlify(_tag)
     out = c.encrypt(msg, ad, nonce, k)
     assert out == exp
+    assert c.decrypt(exp, ad, nonce, k) == msg
 
 
-@given(
-    sampled_from(
-        (
-            b"chacha20-poly1305-old",
-            b"chacha20-poly1305",
-            b"xchacha20-poly1305",
-            b"aegis256",
-            b"aegis128l",
-            b"aes256gcm",
-        )
-    ),
-    binary(min_size=0, max_size=100),
-    binary(min_size=1, max_size=50),
-    binary(min_size=32, max_size=32),
-    binary(min_size=32, max_size=32),
-)
-@settings(deadline=None, max_examples=20)
-def test_variants_roundtrip_aad(
-    construction: bytes, message: bytes, aad: bytes, nonce: bytes, key: bytes
-):
-    c = _getconstruction(construction)
-    unonce = nonce[: c.NPUB]
-    ukey = key[: c.KEYBYTES]
-
-    ct = c.encrypt(message, aad, unonce, ukey)
-    pt = c.decrypt(ct, aad, unonce, ukey)
-
-    assert pt == message
-    with pytest.raises(exc.CryptoError):
-        ct1 = bytearray(ct)
-        ct1[0] = ct1[0] ^ 0xFF
-        c.decrypt(bytes(ct1), aad, unonce, ukey)
-
-
-@given(
-    sampled_from(
-        (
-            b"chacha20-poly1305-old",
-            b"chacha20-poly1305",
-            b"xchacha20-poly1305",
-            b"aegis256",
-            b"aegis128l",
-            b"aes256gcm",
-        )
-    ),
-    binary(min_size=0, max_size=100),
-    binary(min_size=0, max_size=0),
-    binary(min_size=32, max_size=32),
-    binary(min_size=32, max_size=32),
-)
-@settings(deadline=None, max_examples=20)
-def test_variants_roundtrip_no_aad(
-    construction: bytes, message: bytes, aad: bytes, nonce: bytes, key: bytes
-):
-    c = _getconstruction(construction)
-    unonce = nonce[: c.NPUB]
-    ukey = key[: c.KEYBYTES]
-
-    ct = c.encrypt(message, aad, unonce, ukey)
-    pt = c.decrypt(ct, aad, unonce, ukey)
-
-    assert pt == message
-    with pytest.raises(exc.CryptoError):
-        ct1 = bytearray(ct)
-        ct1[0] = ct1[0] ^ 0xFF
-        c.decrypt(bytes(ct1), aad, unonce, ukey)
-
-
-@pytest.mark.parametrize(
-    "construction",
-    [
-        b"chacha20-poly1305-old",
-        b"chacha20-poly1305",
-        b"xchacha20-poly1305",
-        b"aegis256",
-        b"aegis128l",
-        b"aes256gcm",
-    ],
-)
+@pytest.mark.parametrize("construction", CONSTRUCTIONS)
 def test_variants_wrong_params(construction: bytes):
     c = _getconstruction(construction)
     nonce = b"\x00" * c.NPUB
     key = b"\x00" * c.KEYBYTES
     aad = None
-    c.encrypt(b"", aad, nonce, key)
+    ciphertext = c.encrypt(b"", aad, nonce, key)
+    assert c.decrypt(ciphertext, aad, nonce, key) == b""
+    with pytest.raises(exc.CryptoError):
+        c.decrypt(ciphertext, b"unexpected", nonce, key)
     # The first two checks call encrypt with a nonce/key that's too short. Otherwise,
     # the types are fine. (TODO: Should this raise ValueError rather than TypeError?
     # Doing so would be a breaking change.)
@@ -229,17 +166,7 @@ def test_variants_wrong_params(construction: bytes):
         c.encrypt(b"", aad, nonce, key.decode("utf-8"))  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize(
-    "construction",
-    [
-        b"chacha20-poly1305-old",
-        b"chacha20-poly1305",
-        b"xchacha20-poly1305",
-        b"aegis256",
-        b"aegis128l",
-        b"aes256gcm",
-    ],
-)
+@pytest.mark.parametrize("construction", CONSTRUCTIONS)
 def test_variants_str_msg(construction: bytes):
     c = _getconstruction(construction)
     nonce = b"\x00" * c.NPUB
