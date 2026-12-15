@@ -63,6 +63,10 @@ class VerifyKey(encoding.Encodable, StringFixer):
     The public key counterpart to an Ed25519 SigningKey for producing digital
     signatures.
 
+    The key is not modified when verifying signatures, so a single
+    :class:`VerifyKey` instance can be reused to verify any number of messages
+    signed by the corresponding :class:`SigningKey`.
+
     :param key: [:class:`bytes`] Serialized Ed25519 public key
     :param encoder: A class that is able to decode the `key`
     """
@@ -155,6 +159,10 @@ class SigningKey(encoding.Encodable, StringFixer):
     Signing keys are produced from a 32-byte (256-bit) random seed value. This
     value can be passed into the :class:`~nacl.signing.SigningKey` as a
     :func:`bytes` whose length is 32.
+
+    Neither the private nor the public key is modified when signing, so a
+    single :class:`~nacl.signing.SigningKey` instance can be reused to sign as
+    many messages as needed in any order.
 
     .. warning:: This **must** be protected and remain secret. Anyone who knows
         the value of your :class:`~nacl.signing.SigningKey` or it's seed can
