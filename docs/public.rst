@@ -221,6 +221,10 @@ Reference
         to encrypt and decrypt messages
     :param public_key: An instance of :class:`~nacl.public.PublicKey` used to
         encrypt and decrypt messages
+    :raises nacl.exceptions.RuntimeError: If libsodium rejects the key pair
+        (for example, when ``public_key`` is all zeros or a low-order
+        Curve25519 point). This exception inherits from
+        :class:`~nacl.exceptions.CryptoError`.
 
     .. classmethod:: decode(encoded, encoder)
 
