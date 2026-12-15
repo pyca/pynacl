@@ -106,6 +106,15 @@ Finally, the message is decrypted (regardless of how the nonce was generated):
 
     Kill all humans
 
+If the nonce is transmitted separately, pass ``encrypted.ciphertext`` together
+with ``nonce`` to :meth:`~nacl.public.Box.decrypt` (passing the combined
+``encrypted`` message together with ``nonce`` will fail):
+
+.. testcode::
+
+    plaintext = alice_box.decrypt(encrypted.ciphertext, nonce)
+    assert plaintext == message
+
 
 nacl.public.SealedBox
 ~~~~~~~~~~~~~~~~~~~~~
@@ -236,15 +245,23 @@ Reference
 
         :return: An instance of :class:`~nacl.utils.EncryptedMessage`.
 
-    .. method:: decrypt(ciphertext, nonce, encoder)
+    .. method:: decrypt(ciphertext, nonce=None, encoder=encoding.RawEncoder)
 
         Decrypts the ciphertext using the `nonce` (explicitly, when passed as a
         parameter or implicitly, when omitted, as part of the ciphertext) and
         returns the plaintext message.
 
-        :param bytes ciphertext: The encrypted message to decrypt.
-        :param bytes nonce: The nonce to use in the decryption.
-        :param encoder: A class that is able to decode the plaintext.
+        When ``nonce`` is ``None``, ``ciphertext`` must include the prepended
+        nonce (such as an :class:`~nacl.utils.EncryptedMessage` returned by
+        :meth:`encrypt`). When ``nonce`` is passed explicitly, ``ciphertext``
+        must exclude the prepended nonce (such as ``encrypted.ciphertext``).
+
+        :param bytes ciphertext: The encrypted message to decrypt, including
+            the prepended nonce if ``nonce`` is ``None``, or only the
+            ciphertext if ``nonce`` is provided.
+        :param bytes nonce: Optional nonce used when encrypting the ciphertext,
+            or ``None`` if it is prepended to ``ciphertext``.
+        :param encoder: A class that is able to decode the ciphertext.
 
         :return bytes: The decrypted plaintext.
 
