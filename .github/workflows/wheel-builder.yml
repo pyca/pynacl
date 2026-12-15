@@ -52,7 +52,7 @@ jobs:
         PYTHON:
           - { VERSION: "cp311-cp311", PATH: "/opt/python/cp311-cp311/bin/python", ABI_VERSION: 'cp39' }
           - { VERSION: "cp314-cp314t", PATH: "/opt/python/cp314-cp314t/bin/python" }
-          - { VERSION: "cp315-cp315t", PATH: "/opt/python/cp315-cp315t/bin/python" }
+          - { VERSION: "cp315-cp315t", PATH: "/opt/python/cp315-cp315t/bin/python", ABI_VERSION: 'cp315' }
         MANYLINUX:
           - { NAME: "manylinux2014_x86_64", CONTAINER: "cryptography-manylinux2014:x86_64", RUNNER: "ubuntu-latest" }
           - { NAME: "manylinux_2_28_x86_64", CONTAINER: "cryptography-manylinux_2_28:x86_64", RUNNER: "ubuntu-latest" }
@@ -123,6 +123,7 @@ jobs:
             ABI_VERSION: 'cp39'
           - VERSION: '3.14t'
           - VERSION: '3.15t'
+            ABI_VERSION: 'cp315'
           - VERSION: 'pypy-3.12'
     name: "Python ${{ matrix.PYTHON.VERSION }} ${{ matrix.PYTHON.ABI_VERSION }} on macOS"
     env:
@@ -167,7 +168,7 @@ jobs:
           - WINDOWS: {ARCH: 'x64', SODIUM_ARCH: 'x64', VS_ARCH: 'amd64', IMAGE: 'windows-latest'}
             PYTHON: {VERSION: '3.14t', SODIUM_MSVC_VERSION: 'v143'}
           - WINDOWS: {ARCH: 'x64', SODIUM_ARCH: 'x64', VS_ARCH: 'amd64', IMAGE: 'windows-latest'}
-            PYTHON: {VERSION: '3.15t', SODIUM_MSVC_VERSION: 'v143'}
+            PYTHON: {VERSION: '3.15t', ABI_VERSION: 'cp315', SODIUM_MSVC_VERSION: 'v143'}
           - WINDOWS: {ARCH: 'x64', SODIUM_ARCH: 'x64', VS_ARCH: 'amd64', IMAGE: 'windows-latest'}
             PYTHON: {VERSION: 'pypy-3.12', SODIUM_MSVC_VERSION: 'v143'}
     name: "${{ matrix.PYTHON.VERSION }} ${{ matrix.WINDOWS.ARCH }} ${{ matrix.PYTHON.ABI_VERSION }}"
