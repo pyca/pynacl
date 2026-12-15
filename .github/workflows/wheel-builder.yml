@@ -121,76 +121,42 @@ jobs:
         PYTHON:
           - VERSION: '3.13'
             ABI_VERSION: 'cp39'
-            DOWNLOAD_URL: 'https://www.python.org/ftp/python/3.13.7/python-3.13.7-macos11.pkg'
-            BIN_PATH: '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3'
           - VERSION: '3.14t'
-            DOWNLOAD_URL: 'https://www.python.org/ftp/python/3.14.0/python-3.14.0-macos11.pkg'
-            BIN_PATH: '/Library/Frameworks/PythonT.framework/Versions/3.14/bin/python3.14t'
           - VERSION: '3.15t'
-            DOWNLOAD_URL: 'https://www.python.org/ftp/python/3.15.0/python-3.15.0-macos11.pkg'
-            BIN_PATH: '/Library/Frameworks/PythonT.framework/Versions/3.15/bin/python3.15t'
           - VERSION: 'pypy-3.12'
     name: "Python ${{ matrix.PYTHON.VERSION }} ${{ matrix.PYTHON.ABI_VERSION }} on macOS"
+    env:
+      UV_PYTHON_PREFERENCE: only-managed
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           # The tag to build or the tag received by the tag event
           ref: ${{ github.event.inputs.version || github.ref }}
           persist-credentials: false
-      - name: Setup PyPy
-        if: startsWith(matrix.PYTHON.VERSION, 'pypy')
+      - name: Set up Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.15'
           python-version: ${{ matrix.PYTHON.VERSION }}
-      - run: uv venv --seed --python ${{ matrix.PYTHON.VERSION }} venv
-        if: startsWith(matrix.PYTHON.VERSION, 'pypy')
-      - run: |
-          curl "$PYTHON_DOWNLOAD_URL" -o python.pkg
-          sudo installer -pkg python.pkg -target /
-        env:
-          PYTHON_DOWNLOAD_URL: ${{ matrix.PYTHON.DOWNLOAD_URL }}
-        if: matrix.PYTHON.DOWNLOAD_URL && !endsWith(matrix.PYTHON.VERSION, 't')
-      - run: |
-          curl "$PYTHON_DOWNLOAD_URL" -o python.pkg
-          sed "s/PythonTFramework-3.14/PythonTFramework-${PYTHON_VERSION%t}/" .github/config/macos-pkg-choices-freethreaded.xml > freethreaded-choices.xml
-          sudo installer -pkg python.pkg -applyChoiceChangesXML freethreaded-choices.xml -target /
-        env:
-          PYTHON_DOWNLOAD_URL: ${{ matrix.PYTHON.DOWNLOAD_URL }}
-          PYTHON_VERSION: ${{ matrix.PYTHON.VERSION }}
-        if: endsWith(matrix.PYTHON.VERSION, 't')
-      - run: ${{ matrix.PYTHON.BIN_PATH }} -m pip install -U virtualenv
-        if: matrix.PYTHON.BIN_PATH
-      - run: ${{ matrix.PYTHON.BIN_PATH }} -m virtualenv venv
-        if: matrix.PYTHON.BIN_PATH
-      - run: venv/bin/pip install -U pip wheel "cffi; platform_python_implementation != 'PyPy'" build
-        if: ${{ !endsWith(matrix.PYTHON.VERSION, 't') }}
-      - run: venv/bin/pip install -U pip wheel 'cffi>=2.0.0' build
-        if: endsWith(matrix.PYTHON.VERSION, 't')
+          activate-environment: true
       - name: Build the wheel
         run: |
-            if [ -n "${{ matrix.PYTHON.ABI_VERSION }}" ]; then
+          if [ -n "${{ matrix.PYTHON.ABI_VERSION }}" ]; then
               PY_LIMITED_API="--config-setting=--build-option=--py-limited-api=${{ matrix.PYTHON.ABI_VERSION }}"
-            fi
-            mkdir wheelhouse
-            LIBSODIUM_MAKE_ARGS="-j$(sysctl -n hw.ncpu)" venv/bin/python -m build --wheel $PY_LIMITED_API
-            mv dist/pynacl*.whl wheelhouse/
+          fi
+          LIBSODIUM_MAKE_ARGS="-j$(sysctl -n hw.ncpu)" uv build --wheel $PY_LIMITED_API -o wheelhouse/
         env:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
-          CFLAGS: '-arch arm64'
-          LDFLAGS: '-arch arm64'
           ARCHFLAGS: '-arch arm64'
           _PYTHON_HOST_PLATFORM: 'macosx-11.0-arm64'
-      - run: venv/bin/pip install -f wheelhouse --no-index pynacl
+      - run: uv pip install wheelhouse/pynacl*.whl
       - run: |
-          venv/bin/python -c "import nacl.signing; key = nacl.signing.SigningKey.generate();signature = key.sign(b'test'); key.verify_key.verify(signature)"
+          python -c "import nacl.signing; key = nacl.signing.SigningKey.generate();signature = key.sign(b'test'); key.verify_key.verify(signature)"
 
-      - run: mkdir pynacl-wheelhouse
-      - run: mv wheelhouse/pynacl*.whl pynacl-wheelhouse/
       - uses: actions/upload-artifact@v7
         with:
           name: "pynacl-${{ github.event.inputs.version }}-macOS-${{ matrix.PYTHON.VERSION }}"
-          path: pynacl-wheelhouse/
+          path: wheelhouse/
   windows:
     runs-on: ${{ matrix.WINDOWS.IMAGE }}
     strategy:
