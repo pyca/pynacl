@@ -284,3 +284,41 @@ def test_max_message_size(monkeypatch: MonkeyPatch):
     with pytest.raises(ValueError) as excinfo:
         crypto_secretstream_xchacha20poly1305_push(state, m, None, 0)
     assert str(excinfo.value) == "Message is too long"
+
+
+def test_uninitialized_state():
+    state = crypto_secretstream_xchacha20poly1305_state()
+
+    with pytest.raises(ValueError) as excinfo:
+        crypto_secretstream_xchacha20poly1305_push(state, b"message")
+    assert str(excinfo.value) == (
+        "State must be initialized using "
+        "crypto_secretstream_xchacha20poly1305_init_push"
+    )
+
+    with pytest.raises(ValueError) as excinfo:
+        crypto_secretstream_xchacha20poly1305_rekey(state)
+    assert str(excinfo.value) == "State must be initialized before rekeying"
+
+    k = crypto_secretstream_xchacha20poly1305_keygen()
+    crypto_secretstream_xchacha20poly1305_init_push(state, k)
+    crypto_secretstream_xchacha20poly1305_push(state, b"message")
+    crypto_secretstream_xchacha20poly1305_rekey(state)
+
+
+def test_rekey_after_init_pull():
+    k = crypto_secretstream_xchacha20poly1305_keygen()
+
+    push_state = crypto_secretstream_xchacha20poly1305_state()
+    header = crypto_secretstream_xchacha20poly1305_init_push(push_state, k)
+
+    pull_state = crypto_secretstream_xchacha20poly1305_state()
+    crypto_secretstream_xchacha20poly1305_init_pull(pull_state, header, k)
+
+    crypto_secretstream_xchacha20poly1305_rekey(push_state)
+    crypto_secretstream_xchacha20poly1305_rekey(pull_state)
+
+    c = crypto_secretstream_xchacha20poly1305_push(push_state, b"message")
+    m, tag = crypto_secretstream_xchacha20poly1305_pull(pull_state, c)
+    assert m == b"message"
+    assert tag == crypto_secretstream_xchacha20poly1305_TAG_MESSAGE
