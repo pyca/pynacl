@@ -30,6 +30,7 @@ def crypto_hash(message: bytes) -> bytes:
     :param message: bytes
     :rtype: bytes
     """
+    message = ffi.from_buffer(message)
     digest = ffi.new("unsigned char[]", crypto_hash_BYTES)
     rc = lib.crypto_hash(digest, message, len(message))
     ensure(rc == 0, "Unexpected library error", raising=exc.RuntimeError)
@@ -43,6 +44,7 @@ def crypto_hash_sha256(message: bytes) -> bytes:
     :param message: bytes
     :rtype: bytes
     """
+    message = ffi.from_buffer(message)
     digest = ffi.new("unsigned char[]", crypto_hash_sha256_BYTES)
     rc = lib.crypto_hash_sha256(digest, message, len(message))
     ensure(rc == 0, "Unexpected library error", raising=exc.RuntimeError)
@@ -56,6 +58,7 @@ def crypto_hash_sha512(message: bytes) -> bytes:
     :param message: bytes
     :rtype: bytes
     """
+    message = ffi.from_buffer(message)
     digest = ffi.new("unsigned char[]", crypto_hash_sha512_BYTES)
     rc = lib.crypto_hash_sha512(digest, message, len(message))
     ensure(rc == 0, "Unexpected library error", raising=exc.RuntimeError)

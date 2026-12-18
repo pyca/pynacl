@@ -101,6 +101,7 @@ def crypto_secretbox_easy(message: bytes, nonce: bytes, key: bytes) -> bytes:
     if len(nonce) != crypto_secretbox_NONCEBYTES:
         raise exc.ValueError("Invalid nonce")
 
+    message = ffi.from_buffer(message)
     _mlen = len(message)
     _clen = crypto_secretbox_MACBYTES + _mlen
 
