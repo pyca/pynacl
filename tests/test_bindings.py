@@ -130,6 +130,7 @@ class WrongLenBytes(bytes):
 def test_bytes_subclass_with_wrong_len():
     msg = b"A" * 16
     wrong = WrongLenBytes(msg)
+    assert len(wrong) == 64
 
     assert c.crypto_hash(wrong) == c.crypto_hash(msg)
     assert c.crypto_hash_sha256(wrong) == c.crypto_hash_sha256(msg)
