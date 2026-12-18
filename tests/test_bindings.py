@@ -122,6 +122,27 @@ def test_secretbox_easy_wrong_length():
         )
 
 
+class WrongLenBytes(bytes):
+    def __len__(self) -> int:
+        return 64
+
+
+def test_bytes_subclass_with_wrong_len():
+    msg = b"A" * 16
+    wrong = WrongLenBytes(msg)
+
+    assert c.crypto_hash(wrong) == c.crypto_hash(msg)
+    assert c.crypto_hash_sha256(wrong) == c.crypto_hash_sha256(msg)
+    assert c.crypto_hash_sha512(wrong) == c.crypto_hash_sha512(msg)
+
+    key = b"\x00" * c.crypto_secretbox_KEYBYTES
+    nonce = b"\x01" * c.crypto_secretbox_NONCEBYTES
+    ct = c.crypto_secretbox_easy(wrong, nonce, key)
+    assert ct == c.crypto_secretbox_easy(msg, nonce, key)
+
+    assert c.sodium_pad(wrong, 16) == c.sodium_pad(msg, 16)
+
+
 def test_box():
     A_pubkey, A_secretkey = c.crypto_box_keypair()
     assert len(A_secretkey) == c.crypto_box_SECRETKEYBYTES
