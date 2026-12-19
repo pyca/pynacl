@@ -17,6 +17,8 @@ for libsodium selected hash primitives and the constants needed
 for their usage.
 """
 
+from __future__ import annotations
+
 import nacl.bindings
 import nacl.encoding
 
@@ -58,13 +60,14 @@ _sip_hashx = nacl.bindings.crypto_shorthash_siphashx24
 
 
 def sha256(
-    message: bytes, encoder: nacl.encoding.Encoder = nacl.encoding.HexEncoder
+    message: bytes | bytearray | memoryview,
+    encoder: nacl.encoding.Encoder = nacl.encoding.HexEncoder,
 ) -> bytes:
     """
     Hashes ``message`` with SHA256.
 
     :param message: The message to hash.
-    :type message: bytes
+    :type message: :term:`bytes-like object`
     :param encoder: A class that is able to encode the hashed message.
     :returns: The hashed message.
     :rtype: bytes
@@ -73,13 +76,14 @@ def sha256(
 
 
 def sha512(
-    message: bytes, encoder: nacl.encoding.Encoder = nacl.encoding.HexEncoder
+    message: bytes | bytearray | memoryview,
+    encoder: nacl.encoding.Encoder = nacl.encoding.HexEncoder,
 ) -> bytes:
     """
     Hashes ``message`` with SHA512.
 
     :param message: The message to hash.
-    :type message: bytes
+    :type message: :term:`bytes-like object`
     :param encoder: A class that is able to encode the hashed message.
     :returns: The hashed message.
     :rtype: bytes
