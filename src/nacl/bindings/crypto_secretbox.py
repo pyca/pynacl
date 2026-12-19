@@ -13,6 +13,8 @@
 # limitations under the License.
 
 
+from __future__ import annotations
+
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
 from nacl.exceptions import ensure
@@ -85,12 +87,14 @@ def crypto_secretbox_open(
     return plaintext[crypto_secretbox_ZEROBYTES:]
 
 
-def crypto_secretbox_easy(message: bytes, nonce: bytes, key: bytes) -> bytes:
+def crypto_secretbox_easy(
+    message: bytes | bytearray | memoryview, nonce: bytes, key: bytes
+) -> bytes:
     """
     Encrypts and returns the message ``message`` with the secret ``key`` and
     the nonce ``nonce``.
 
-    :param message: bytes
+    :param message: bytes-like object
     :param nonce: bytes
     :param key: bytes
     :rtype: bytes

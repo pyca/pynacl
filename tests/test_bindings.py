@@ -144,6 +144,21 @@ def test_bytes_subclass_with_wrong_len():
     assert c.sodium_pad(wrong, 16) == c.sodium_pad(msg, 16)
 
 
+@pytest.mark.parametrize("buffer_type", [bytearray, memoryview])
+def test_bytes_like_input(buffer_type):
+    msg = b"A" * 16
+    buf = buffer_type(msg)
+
+    assert c.crypto_hash(buf) == c.crypto_hash(msg)
+    assert c.crypto_hash_sha256(buf) == c.crypto_hash_sha256(msg)
+    assert c.crypto_hash_sha512(buf) == c.crypto_hash_sha512(msg)
+
+    key = b"\x00" * c.crypto_secretbox_KEYBYTES
+    nonce = b"\x01" * c.crypto_secretbox_NONCEBYTES
+    ct = c.crypto_secretbox_easy(buf, nonce, key)
+    assert ct == c.crypto_secretbox_easy(msg, nonce, key)
+
+
 def test_box():
     A_pubkey, A_secretkey = c.crypto_box_keypair()
     assert len(A_secretkey) == c.crypto_box_SECRETKEYBYTES

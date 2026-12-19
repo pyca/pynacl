@@ -9,6 +9,11 @@ Unreleased
   now target Apple silicon (macOS 11 or later).
 * **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
   and run tests only for the latest PyPy version (currently PyPy 3.12).
+* ``nacl.hash.sha256``, ``nacl.hash.sha512``,
+  ``nacl.secret.SecretBox.encrypt`` and the ``crypto_hash``,
+  ``crypto_hash_sha256``, ``crypto_hash_sha512`` and ``crypto_secretbox_easy``
+  bindings now accept any bytes-like object, such as a ``bytearray`` or
+  ``memoryview``, as the message to hash or encrypt.
 
 1.6.2 (2026-01-01)
 ------------------
