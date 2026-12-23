@@ -15,6 +15,7 @@
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 has_crypto_scalarmult_ed25519 = bool(lib.PYNACL_HAS_CRYPTO_SCALARMULT_ED25519)
@@ -40,6 +41,8 @@ def crypto_scalarmult_base(n: bytes) -> bytes:
     :param n: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(n)
+
     ensure(
         isinstance(n, bytes) and len(n) == crypto_scalarmult_SCALARBYTES,
         "Input must be a {} long bytes sequence".format(
@@ -65,6 +68,8 @@ def crypto_scalarmult(n: bytes, p: bytes) -> bytes:
     :param n: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(n, p)
+
     ensure(
         isinstance(n, bytes) and len(n) == crypto_scalarmult_SCALARBYTES,
         "Input must be a {} long bytes sequence".format(
@@ -109,6 +114,8 @@ def crypto_scalarmult_ed25519_base(n: bytes) -> bytes:
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(n)
+
     ensure(
         isinstance(n, bytes)
         and len(n) == crypto_scalarmult_ed25519_SCALARBYTES,
@@ -145,6 +152,8 @@ def crypto_scalarmult_ed25519_base_noclamp(n: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(n)
 
     ensure(
         isinstance(n, bytes)
@@ -188,6 +197,8 @@ def crypto_scalarmult_ed25519(n: bytes, p: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(n, p)
 
     ensure(
         isinstance(n, bytes)
@@ -237,6 +248,8 @@ def crypto_scalarmult_ed25519_noclamp(n: bytes, p: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(n, p)
 
     ensure(
         isinstance(n, bytes)

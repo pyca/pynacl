@@ -17,6 +17,7 @@ from typing import Union, cast
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 crypto_secretstream_xchacha20poly1305_ABYTES: int = (
@@ -99,6 +100,8 @@ def crypto_secretstream_xchacha20poly1305_init_push(
     :rtype: bytes
 
     """
+    check_buffer_lengths(key)
+
     ensure(
         isinstance(state, crypto_secretstream_xchacha20poly1305_state),
         "State must be a crypto_secretstream_xchacha20poly1305_state object",
@@ -153,6 +156,8 @@ def crypto_secretstream_xchacha20poly1305_push(
     :rtype: bytes
 
     """
+    check_buffer_lengths(m, ad)
+
     ensure(
         isinstance(state, crypto_secretstream_xchacha20poly1305_state),
         "State must be a crypto_secretstream_xchacha20poly1305_state object",
@@ -213,6 +218,8 @@ def crypto_secretstream_xchacha20poly1305_init_pull(
     :type key: bytes
 
     """
+    check_buffer_lengths(header, key)
+
     ensure(
         isinstance(state, crypto_secretstream_xchacha20poly1305_state),
         "State must be a crypto_secretstream_xchacha20poly1305_state object",
@@ -269,6 +276,8 @@ def crypto_secretstream_xchacha20poly1305_pull(
     :rtype: (bytes, int)
 
     """
+    check_buffer_lengths(c, ad)
+
     ensure(
         isinstance(state, crypto_secretstream_xchacha20poly1305_state),
         "State must be a crypto_secretstream_xchacha20poly1305_state object",

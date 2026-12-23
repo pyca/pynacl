@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 """
@@ -135,6 +136,8 @@ def crypto_aead_chacha20poly1305_ietf_encrypt(
     :return: authenticated ciphertext
     :rtype: bytes
     """
+    check_buffer_lengths(message, aad, nonce, key)
+
     ensure(
         isinstance(message, bytes),
         "Input message type must be bytes",
@@ -208,6 +211,8 @@ def crypto_aead_chacha20poly1305_ietf_decrypt(
     :return: message
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, aad, nonce, key)
+
     ensure(
         isinstance(ciphertext, bytes),
         "Input ciphertext type must be bytes",
@@ -281,6 +286,8 @@ def crypto_aead_chacha20poly1305_encrypt(
     :return: authenticated ciphertext
     :rtype: bytes
     """
+    check_buffer_lengths(message, aad, nonce, key)
+
     ensure(
         isinstance(message, bytes),
         "Input message type must be bytes",
@@ -354,6 +361,8 @@ def crypto_aead_chacha20poly1305_decrypt(
     :return: message
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, aad, nonce, key)
+
     ensure(
         isinstance(ciphertext, bytes),
         "Input ciphertext type must be bytes",
@@ -427,6 +436,8 @@ def crypto_aead_xchacha20poly1305_ietf_encrypt(
     :return: authenticated ciphertext
     :rtype: bytes
     """
+    check_buffer_lengths(message, aad, nonce, key)
+
     ensure(
         isinstance(message, bytes),
         "Input message type must be bytes",
@@ -500,6 +511,8 @@ def crypto_aead_xchacha20poly1305_ietf_decrypt(
     :return: message
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, aad, nonce, key)
+
     ensure(
         isinstance(ciphertext, bytes),
         "Input ciphertext type must be bytes",
@@ -572,6 +585,8 @@ def crypto_aead_aegis256_encrypt(
     :return: authenticated ciphertext
     :rtype: bytes
     """
+    check_buffer_lengths(message, aad, nonce, key)
+
     ensure(
         isinstance(message, bytes),
         "Input message type must be bytes",
@@ -644,6 +659,8 @@ def crypto_aead_aegis256_decrypt(
     :return: message
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, aad, nonce, key)
+
     ensure(
         isinstance(ciphertext, bytes),
         "Input ciphertext type must be bytes",
@@ -715,6 +732,8 @@ def crypto_aead_aegis128l_encrypt(
     :return: authenticated ciphertext
     :rtype: bytes
     """
+    check_buffer_lengths(message, aad, nonce, key)
+
     ensure(
         isinstance(message, bytes),
         "Input message type must be bytes",
@@ -787,6 +806,8 @@ def crypto_aead_aegis128l_decrypt(
     :return: message
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, aad, nonce, key)
+
     ensure(
         isinstance(ciphertext, bytes),
         "Input ciphertext type must be bytes",
@@ -864,6 +885,8 @@ def crypto_aead_aes256gcm_encrypt(
         "Construction requires hardware acceleration",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(message, aad, nonce, key)
 
     ensure(
         isinstance(message, bytes),
@@ -943,6 +966,8 @@ def crypto_aead_aes256gcm_decrypt(
         "Construction requires hardware acceleration",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(ciphertext, aad, nonce, key)
 
     ensure(
         isinstance(ciphertext, bytes),

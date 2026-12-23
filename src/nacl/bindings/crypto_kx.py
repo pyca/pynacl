@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 __all__ = [
@@ -66,6 +67,8 @@ def crypto_kx_seed_keypair(seed: bytes) -> tuple[bytes, bytes]:
     :return: (public_key, secret_key)
     :rtype: (bytes, bytes)
     """
+    check_buffer_lengths(seed)
+
     public_key = ffi.new("unsigned char[]", crypto_kx_PUBLIC_KEY_BYTES)
     secret_key = ffi.new("unsigned char[]", crypto_kx_SECRET_KEY_BYTES)
     ensure(
@@ -98,6 +101,10 @@ def crypto_kx_client_session_keys(
     :return: (rx_key, tx_key)
     :rtype: (bytes, bytes)
     """
+    check_buffer_lengths(
+        client_public_key, client_secret_key, server_public_key
+    )
+
     ensure(
         isinstance(client_public_key, bytes)
         and len(client_public_key) == crypto_kx_PUBLIC_KEY_BYTES,
@@ -150,6 +157,10 @@ def crypto_kx_server_session_keys(
     :return: (rx_key, tx_key)
     :rtype: (bytes, bytes)
     """
+    check_buffer_lengths(
+        server_public_key, server_secret_key, client_public_key
+    )
+
     ensure(
         isinstance(server_public_key, bytes)
         and len(server_public_key) == crypto_kx_PUBLIC_KEY_BYTES,

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 __all__ = ["crypto_box", "crypto_box_keypair"]
@@ -66,6 +67,8 @@ def crypto_box_seed_keypair(seed: bytes) -> tuple[bytes, bytes]:
     :param seed: bytes
     :rtype: (bytes(public_key), bytes(secret_key))
     """
+    check_buffer_lengths(seed)
+
     ensure(isinstance(seed, bytes), "seed must be bytes", raising=TypeError)
 
     if len(seed) != crypto_box_SEEDBYTES:
@@ -94,6 +97,8 @@ def crypto_box(message: bytes, nonce: bytes, pk: bytes, sk: bytes) -> bytes:
     :param sk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, nonce, pk, sk)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce size")
 
@@ -125,6 +130,8 @@ def crypto_box_open(
     :param sk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, nonce, pk, sk)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce size")
 
@@ -157,6 +164,8 @@ def crypto_box_beforenm(pk: bytes, sk: bytes) -> bytes:
     :param sk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(pk, sk)
+
     if len(pk) != crypto_box_PUBLICKEYBYTES:
         raise exc.ValueError("Invalid public key")
 
@@ -181,6 +190,8 @@ def crypto_box_afternm(message: bytes, nonce: bytes, k: bytes) -> bytes:
     :param k: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, nonce, k)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce")
 
@@ -208,6 +219,8 @@ def crypto_box_open_afternm(
     :param k: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, nonce, k)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce")
 
@@ -240,6 +253,8 @@ def crypto_box_easy(
     :param sk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, nonce, pk, sk)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce size")
 
@@ -273,6 +288,8 @@ def crypto_box_open_easy(
     :param sk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, nonce, pk, sk)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce size")
 
@@ -314,6 +331,8 @@ def crypto_box_easy_afternm(message: bytes, nonce: bytes, k: bytes) -> bytes:
     :param k: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, nonce, k)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce")
 
@@ -343,6 +362,8 @@ def crypto_box_open_easy_afternm(
     :param k: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, nonce, k)
+
     if len(nonce) != crypto_box_NONCEBYTES:
         raise exc.ValueError("Invalid nonce")
 
@@ -387,6 +408,8 @@ def crypto_box_seal(message: bytes, pk: bytes) -> bytes:
 
     .. versionadded:: 1.2
     """
+    check_buffer_lengths(message, pk)
+
     ensure(
         isinstance(message, bytes),
         "input message must be bytes",
@@ -425,6 +448,8 @@ def crypto_box_seal_open(ciphertext: bytes, pk: bytes, sk: bytes) -> bytes:
 
     .. versionadded:: 1.2
     """
+    check_buffer_lengths(ciphertext, pk, sk)
+
     ensure(
         isinstance(ciphertext, bytes),
         "input ciphertext must be bytes",

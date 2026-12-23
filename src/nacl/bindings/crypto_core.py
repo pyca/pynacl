@@ -15,6 +15,7 @@
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 has_crypto_core_ed25519 = bool(lib.PYNACL_HAS_CRYPTO_CORE_ED25519)
@@ -50,6 +51,8 @@ def crypto_core_ed25519_is_valid_point(p: bytes) -> bool:
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(p)
+
     ensure(
         isinstance(p, bytes) and len(p) == crypto_core_ed25519_BYTES,
         "Point must be a crypto_core_ed25519_BYTES long bytes sequence",
@@ -80,6 +83,8 @@ def crypto_core_ed25519_from_uniform(r: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(r)
 
     ensure(
         isinstance(r, bytes) and len(r) == crypto_core_ed25519_BYTES,
@@ -118,6 +123,8 @@ def crypto_core_ed25519_add(p: bytes, q: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(p, q)
 
     ensure(
         isinstance(p, bytes)
@@ -159,6 +166,8 @@ def crypto_core_ed25519_sub(p: bytes, q: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(p, q)
 
     ensure(
         isinstance(p, bytes)
@@ -202,6 +211,8 @@ def crypto_core_ed25519_scalar_invert(s: bytes) -> bytes:
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(s)
+
     ensure(
         isinstance(s, bytes) and len(s) == crypto_core_ed25519_SCALARBYTES,
         "Integer s must be a {} long bytes sequence".format(
@@ -238,6 +249,8 @@ def crypto_core_ed25519_scalar_negate(s: bytes) -> bytes:
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(s)
+
     ensure(
         isinstance(s, bytes) and len(s) == crypto_core_ed25519_SCALARBYTES,
         "Integer s must be a {} long bytes sequence".format(
@@ -273,6 +286,8 @@ def crypto_core_ed25519_scalar_complement(s: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(s)
 
     ensure(
         isinstance(s, bytes) and len(s) == crypto_core_ed25519_SCALARBYTES,
@@ -311,6 +326,8 @@ def crypto_core_ed25519_scalar_add(p: bytes, q: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(p, q)
 
     ensure(
         isinstance(p, bytes)
@@ -353,6 +370,8 @@ def crypto_core_ed25519_scalar_sub(p: bytes, q: bytes) -> bytes:
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(p, q)
+
     ensure(
         isinstance(p, bytes)
         and isinstance(q, bytes)
@@ -394,6 +413,8 @@ def crypto_core_ed25519_scalar_mul(p: bytes, q: bytes) -> bytes:
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(p, q)
+
     ensure(
         isinstance(p, bytes)
         and isinstance(q, bytes)
@@ -431,6 +452,8 @@ def crypto_core_ed25519_scalar_reduce(s: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(s)
 
     ensure(
         isinstance(s, bytes)

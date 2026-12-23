@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 crypto_sign_BYTES: int = lib.crypto_sign_bytes()
@@ -53,6 +54,8 @@ def crypto_sign_seed_keypair(seed: bytes) -> tuple[bytes, bytes]:
     :param seed: bytes
     :rtype: (bytes(public_key), bytes(secret_key))
     """
+    check_buffer_lengths(seed)
+
     if len(seed) != crypto_sign_SEEDBYTES:
         raise exc.ValueError("Invalid seed")
 
@@ -77,6 +80,8 @@ def crypto_sign(message: bytes, sk: bytes) -> bytes:
     :param sk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, sk)
+
     if len(sk) != crypto_sign_SECRETKEYBYTES:
         raise exc.ValueError("Invalid secret key")
 
@@ -98,6 +103,8 @@ def crypto_sign_open(signed: bytes, pk: bytes) -> bytes:
     :param pk: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(signed, pk)
+
     if len(pk) != crypto_sign_PUBLICKEYBYTES:
         raise exc.ValueError("Invalid public key")
 
@@ -124,6 +131,8 @@ def crypto_sign_ed25519_pk_to_curve25519(public_key_bytes: bytes) -> bytes:
     :param public_key_bytes: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(public_key_bytes)
+
     if len(public_key_bytes) != crypto_sign_PUBLICKEYBYTES:
         raise exc.ValueError("Invalid curve public key")
 
@@ -149,6 +158,8 @@ def crypto_sign_ed25519_sk_to_curve25519(secret_key_bytes: bytes) -> bytes:
     :param secret_key_bytes: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(secret_key_bytes)
+
     if len(secret_key_bytes) != crypto_sign_SECRETKEYBYTES:
         raise exc.ValueError("Invalid curve secret key")
 
@@ -174,6 +185,8 @@ def crypto_sign_ed25519_sk_to_pk(secret_key_bytes: bytes) -> bytes:
     :param secret_key_bytes: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(secret_key_bytes)
+
     if len(secret_key_bytes) != crypto_sign_SECRETKEYBYTES:
         raise exc.ValueError("Invalid secret key")
 
@@ -191,6 +204,8 @@ def crypto_sign_ed25519_sk_to_seed(secret_key_bytes: bytes) -> bytes:
     :param secret_key_bytes: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(secret_key_bytes)
+
     if len(secret_key_bytes) != crypto_sign_SECRETKEYBYTES:
         raise exc.ValueError("Invalid secret key")
 
@@ -226,6 +241,8 @@ def crypto_sign_ed25519ph_update(
     :type pmsg: bytes
     :rtype: None
     """
+    check_buffer_lengths(pmsg)
+
     ensure(
         isinstance(edph, crypto_sign_ed25519ph_state),
         "edph parameter must be a ed25519ph_state object",
@@ -255,6 +272,8 @@ def crypto_sign_ed25519ph_final_create(
     :return: ed25519ph signature
     :rtype: bytes
     """
+    check_buffer_lengths(sk)
+
     ensure(
         isinstance(edph, crypto_sign_ed25519ph_state),
         "edph parameter must be a ed25519ph_state object",
@@ -296,6 +315,8 @@ def crypto_sign_ed25519ph_final_verify(
     :rtype: boolean
     :raises exc.BadSignatureError: if the signature is not valid
     """
+    check_buffer_lengths(signature, pk)
+
     ensure(
         isinstance(edph, crypto_sign_ed25519ph_state),
         "edph parameter must be a ed25519ph_state object",

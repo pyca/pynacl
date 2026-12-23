@@ -18,6 +18,7 @@ import sys
 
 import nacl.exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 has_crypto_pwhash_scryptsalsa208sha256 = bool(
@@ -296,6 +297,8 @@ def crypto_pwhash_scryptsalsa208sha256_ll(
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(passwd, salt)
+
     ensure(isinstance(n, int), raising=TypeError)
     ensure(isinstance(r, int), raising=TypeError)
     ensure(isinstance(p, int), raising=TypeError)
@@ -349,6 +352,8 @@ def crypto_pwhash_scryptsalsa208sha256_str(
         raising=exc.UnavailableError,
     )
 
+    check_buffer_lengths(passwd)
+
     buf = ffi.new("char[]", SCRYPT_STRBYTES)
 
     ret = lib.crypto_pwhash_scryptsalsa208sha256_str(
@@ -382,6 +387,8 @@ def crypto_pwhash_scryptsalsa208sha256_str_verify(
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(passwd_hash, passwd)
 
     ensure(
         len(passwd_hash) == SCRYPT_STRBYTES - 1,
@@ -464,6 +471,8 @@ def crypto_pwhash_alg(
     :return: derived key
     :rtype: bytes
     """
+    check_buffer_lengths(passwd, salt)
+
     ensure(isinstance(outlen, int), raising=exc.TypeError)
     ensure(isinstance(opslimit, int), raising=exc.TypeError)
     ensure(isinstance(memlimit, int), raising=exc.TypeError)
@@ -524,6 +533,8 @@ def crypto_pwhash_str_alg(
     :return: serialized derived key and parameters
     :rtype: bytes
     """
+    check_buffer_lengths(passwd)
+
     ensure(isinstance(opslimit, int), raising=TypeError)
     ensure(isinstance(memlimit, int), raising=TypeError)
     ensure(isinstance(passwd, bytes), raising=TypeError)
@@ -557,6 +568,8 @@ def crypto_pwhash_str_verify(passwd_hash: bytes, passwd: bytes) -> bool:
     :return: success
     :rtype: boolean
     """
+    check_buffer_lengths(passwd_hash, passwd)
+
     ensure(isinstance(passwd_hash, bytes), raising=TypeError)
     ensure(isinstance(passwd, bytes), raising=TypeError)
     ensure(
