@@ -9,6 +9,10 @@ Unreleased
   now target Apple silicon (macOS 11 or later).
 * **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
   and run tests only for the latest PyPy version (currently PyPy 3.12).
+* **BACKWARDS INCOMPATIBLE:** ``Base64Encoder`` and ``URLSafeBase64Encoder``
+  now reject input that contains characters outside their alphabet, including
+  whitespace and anything following the padding, instead of silently
+  discarding it. The other encoders already behaved this way.
 
 1.6.2 (2026-01-01)
 ------------------

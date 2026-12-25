@@ -13,6 +13,8 @@
 # limitations under the License.
 
 
+import binascii
+
 import pytest
 
 import nacl.encoding
@@ -81,3 +83,24 @@ def test_encoders(encoder: nacl.encoding.Encoder, ciphertext: bytes):
 
     test_plaintext = box.decrypt(test_ciphertext, encoder=encoder)
     assert test_plaintext == TEXT
+
+
+B64_ENCODERS = [
+    nacl.encoding.Base64Encoder,
+    nacl.encoding.URLSafeBase64Encoder,
+]
+
+
+@pytest.mark.parametrize("encoder", B64_ENCODERS)
+@pytest.mark.parametrize("extra", [b"\n", b" ", b"!", b"trailing data"])
+def test_base64_decoders_reject_data_outside_the_alphabet(
+    encoder: nacl.encoding.Encoder, extra: bytes
+):
+    encoded = encoder.encode(KEY)
+    assert encoder.decode(encoded) == KEY
+
+    with pytest.raises(binascii.Error):
+        encoder.decode(encoded + extra)
+
+    with pytest.raises(binascii.Error):
+        encoder.decode(encoded[:8] + extra + encoded[8:])

@@ -86,7 +86,7 @@ class Base64Encoder(_Encoder):
 
     @staticmethod
     def decode(data: bytes) -> bytes:
-        return base64.b64decode(data)
+        return base64.b64decode(data, validate=True)
 
 
 class URLSafeBase64Encoder(_Encoder):
@@ -96,7 +96,7 @@ class URLSafeBase64Encoder(_Encoder):
 
     @staticmethod
     def decode(data: bytes) -> bytes:
-        return base64.urlsafe_b64decode(data)
+        return base64.b64decode(data, altchars=b"-_", validate=True)
 
 
 class Encodable:
