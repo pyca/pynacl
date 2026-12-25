@@ -241,6 +241,29 @@ def test_variants_wrong_params(construction: bytes):
         b"aes256gcm",
     ],
 )
+def test_variants_short_ciphertext(construction: bytes):
+    c = _getconstruction(construction)
+    nonce = b"\x00" * c.NPUB
+    key = b"\x00" * c.KEYBYTES
+    # Encrypting an empty message yields a ciphertext that is exactly the
+    # authentication tag, so anything shorter cannot carry one.
+    abytes = len(c.encrypt(b"", None, nonce, key))
+    for clen in range(abytes):
+        with pytest.raises(exc.ValueError):
+            c.decrypt(b"\x00" * clen, None, nonce, key)
+
+
+@pytest.mark.parametrize(
+    "construction",
+    [
+        b"chacha20-poly1305-old",
+        b"chacha20-poly1305",
+        b"xchacha20-poly1305",
+        b"aegis256",
+        b"aegis128l",
+        b"aes256gcm",
+    ],
+)
 def test_variants_str_msg(construction: bytes):
     c = _getconstruction(construction)
     nonce = b"\x00" * c.NPUB
