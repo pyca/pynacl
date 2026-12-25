@@ -40,7 +40,7 @@ class blake2b:
     :py:mod:`hashlib` API compatible blake2b algorithm implementation
     """
 
-    MAX_DIGEST_SIZE = BYTES
+    MAX_DIGEST_SIZE = BYTES_MAX
     MAX_KEY_SIZE = KEYBYTES_MAX
     PERSON_SIZE = PERSONALBYTES
     SALT_SIZE = SALTBYTES
