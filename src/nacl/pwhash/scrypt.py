@@ -16,6 +16,7 @@ from typing import cast
 import nacl.bindings
 import nacl.encoding
 from nacl import exceptions as exc
+from nacl.bindings.crypto_pwhash import _check_scrypt_memlimit
 from nacl.exceptions import ensure
 
 _strbytes_plus_one = nacl.bindings.crypto_pwhash_scryptsalsa208sha256_STRBYTES
@@ -124,6 +125,20 @@ def kdf(
         f"The salt must be exactly {SALTBYTES}, not {len(salt)} bytes long",
         raising=exc.ValueError,
     )
+
+    ensure(
+        size >= BYTES_MIN,
+        f"The derived key must be at least {BYTES_MIN} bytes long",
+        raising=exc.ValueError,
+    )
+
+    ensure(
+        size <= BYTES_MAX,
+        f"The derived key must be at most {BYTES_MAX} bytes long",
+        raising=exc.ValueError,
+    )
+
+    _check_scrypt_memlimit(memlimit)
 
     n_log2, r, p = nacl.bindings.nacl_bindings_pick_scrypt_params(
         opslimit, memlimit
