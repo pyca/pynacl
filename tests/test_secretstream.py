@@ -284,3 +284,24 @@ def test_max_message_size(monkeypatch: MonkeyPatch):
     with pytest.raises(ValueError) as excinfo:
         crypto_secretstream_xchacha20poly1305_push(state, m, None, 0)
     assert str(excinfo.value) == "Message is too long"
+
+
+def test_push_requires_an_initialized_state():
+    state = crypto_secretstream_xchacha20poly1305_state()
+    with pytest.raises(ValueError) as excinfo:
+        crypto_secretstream_xchacha20poly1305_push(state, b"message")
+    assert str(excinfo.value) == (
+        "State must be initialized using "
+        "crypto_secretstream_xchacha20poly1305_init_push"
+    )
+
+
+def test_rekey_requires_an_initialized_state():
+    state = crypto_secretstream_xchacha20poly1305_state()
+    with pytest.raises(ValueError) as excinfo:
+        crypto_secretstream_xchacha20poly1305_rekey(state)
+    assert str(excinfo.value) == (
+        "State must be initialized using "
+        "crypto_secretstream_xchacha20poly1305_init_push or "
+        "crypto_secretstream_xchacha20poly1305_init_pull"
+    )
