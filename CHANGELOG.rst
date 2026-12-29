@@ -9,6 +9,9 @@ Unreleased
   now target Apple silicon (macOS 11 or later).
 * **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
   and run tests only for the latest PyPy version (currently PyPy 3.12).
+* ``nacl.bindings.crypto_aead_aegis256_decrypt`` and
+  ``nacl.bindings.crypto_aead_aegis128l_decrypt`` now check the ciphertext
+  length against their own construction's limit rather than AES-256-GCM's.
 
 1.6.2 (2026-01-01)
 ------------------

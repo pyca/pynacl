@@ -23,6 +23,7 @@ from nacl._sodium import lib
 
 import nacl.bindings as b
 import nacl.exceptions as exc
+from nacl.bindings import crypto_aead
 
 from .utils import read_kv_test_vectors
 
@@ -248,3 +249,44 @@ def test_variants_str_msg(construction: bytes):
     aad = None
     with pytest.raises(exc.TypeError):
         c.encrypt("", aad, nonce, key)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("bound", "messagebytes_max", "abytes"),
+    [
+        (
+            "_aead_chacha20poly1305_CRYPTBYTES_MAX",
+            b.crypto_aead_chacha20poly1305_MESSAGEBYTES_MAX,
+            b.crypto_aead_chacha20poly1305_ABYTES,
+        ),
+        (
+            "_aead_chacha20poly1305_ietf_CRYPTBYTES_MAX",
+            b.crypto_aead_chacha20poly1305_ietf_MESSAGEBYTES_MAX,
+            b.crypto_aead_chacha20poly1305_ietf_ABYTES,
+        ),
+        (
+            "_aead_xchacha20poly1305_ietf_CRYPTBYTES_MAX",
+            b.crypto_aead_xchacha20poly1305_ietf_MESSAGEBYTES_MAX,
+            b.crypto_aead_xchacha20poly1305_ietf_ABYTES,
+        ),
+        (
+            "_aead_aegis256_CRYPTBYTES_MAX",
+            b.crypto_aead_aegis256_MESSAGEBYTES_MAX,
+            b.crypto_aead_aegis256_ABYTES,
+        ),
+        (
+            "_aead_aegis128l_CRYPTBYTES_MAX",
+            b.crypto_aead_aegis128l_MESSAGEBYTES_MAX,
+            b.crypto_aead_aegis128l_ABYTES,
+        ),
+        (
+            "_aead_aes256gcm_CRYPTBYTES_MAX",
+            b.crypto_aead_aes256gcm_MESSAGEBYTES_MAX,
+            b.crypto_aead_aes256gcm_ABYTES,
+        ),
+    ],
+)
+def test_variants_cryptbytes_max(
+    bound: str, messagebytes_max: int, abytes: int
+):
+    assert getattr(crypto_aead, bound) == messagebytes_max + abytes

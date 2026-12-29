@@ -101,7 +101,7 @@ crypto_aead_aegis128l_ABYTES: int = lib.crypto_aead_aegis128l_abytes()
 crypto_aead_aegis128l_MESSAGEBYTES_MAX: int = (
     lib.crypto_aead_aegis128l_messagebytes_max()
 )
-_aead_aegis256_CRYPTBYTES_MAX = (
+_aead_aegis128l_CRYPTBYTES_MAX = (
     crypto_aead_aegis128l_MESSAGEBYTES_MAX + crypto_aead_aegis128l_ABYTES
 )
 
@@ -112,7 +112,7 @@ crypto_aead_aes256gcm_ABYTES: int = lib.crypto_aead_aes256gcm_abytes()
 crypto_aead_aes256gcm_MESSAGEBYTES_MAX: int = (
     lib.crypto_aead_aes256gcm_messagebytes_max()
 )
-_aead_aegis256_CRYPTBYTES_MAX = (
+_aead_aes256gcm_CRYPTBYTES_MAX = (
     crypto_aead_aes256gcm_MESSAGEBYTES_MAX + crypto_aead_aes256gcm_ABYTES
 )
 
@@ -796,8 +796,8 @@ def crypto_aead_aegis128l_decrypt(
     clen = len(ciphertext)
 
     ensure(
-        clen <= _aead_aegis256_CRYPTBYTES_MAX,
-        f"Ciphertext must be at most {_aead_aegis256_CRYPTBYTES_MAX} bytes long",
+        clen <= _aead_aegis128l_CRYPTBYTES_MAX,
+        f"Ciphertext must be at most {_aead_aegis128l_CRYPTBYTES_MAX} bytes long",
         raising=exc.ValueError,
     )
 
@@ -953,8 +953,8 @@ def crypto_aead_aes256gcm_decrypt(
     clen = len(ciphertext)
 
     ensure(
-        clen <= _aead_aegis256_CRYPTBYTES_MAX,
-        f"Ciphertext must be at most {_aead_aegis256_CRYPTBYTES_MAX} bytes long",
+        clen <= _aead_aes256gcm_CRYPTBYTES_MAX,
+        f"Ciphertext must be at most {_aead_aes256gcm_CRYPTBYTES_MAX} bytes long",
         raising=exc.ValueError,
     )
 
