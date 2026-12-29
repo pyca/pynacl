@@ -2,7 +2,6 @@
 # Must be kept in sync with `dependencies` below
 requires = [
     "setuptools>=61.0.0,!=74.0.0",
-    "wheel",
     "cffi>=2.0.0; platform_python_implementation != 'PyPy'",
 ]
 build-backend = "setuptools.build_meta"
