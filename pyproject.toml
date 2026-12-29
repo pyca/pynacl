@@ -1,8 +1,7 @@
 [build-system]
 # Must be kept in sync with `dependencies` below
 requires = [
-    "setuptools>=61.0.0,!=74.0.0",
-    "wheel",
+    "setuptools>=77.0.3",
     "cffi>=2.0.0; platform_python_implementation != 'PyPy'",
 ]
 build-backend = "setuptools.build_meta"
@@ -17,9 +16,9 @@ authors = [
     {name = "The PyNaCl developers", email = "cryptography-dev@python.org"}
 ]
 description = "Python binding to the Networking and Cryptography (NaCl) library"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "licenses/LICENSE.libsodium.txt"]
 classifiers = [
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Programming Language :: Python :: Free Threading :: 3 - Stable",
