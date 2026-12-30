@@ -650,6 +650,45 @@ def test_check_limits_for_unknown_algorithm():
         _check_argon2_limits_alg(4, 1024, -1)
 
 
+def test_pwhash_str_wrong_types():
+    passwd = b"The quick brown fox jumps over the lazy dog."
+    ops = nacl.pwhash.argon2id.OPSLIMIT_MIN
+    mem = nacl.pwhash.argon2id.MEMLIMIT_MIN
+    alg = nacl.pwhash.argon2id.ALG
+    pw_hash = nacl.pwhash.argon2id.str(passwd)
+    # type safety: mypy can spot these errors, but we want to spot them at runtime too.
+    with pytest.raises(exc.TypeError):
+        nacl.bindings.crypto_pwhash_str_alg(bytearray(passwd), ops, mem, alg)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        nacl.bindings.crypto_pwhash_str_alg(passwd, float(ops), mem, alg)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        nacl.bindings.crypto_pwhash_str_alg(passwd, ops, float(mem), alg)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        nacl.bindings.crypto_pwhash_str_verify(bytearray(pw_hash), passwd)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        nacl.bindings.crypto_pwhash_str_verify(pw_hash, bytearray(passwd))  # type: ignore[arg-type]
+
+
+@pytest.mark.skipif(
+    not nacl.pwhash.scrypt.AVAILABLE, reason="Requires full build of libsodium"
+)
+def test_scryptsalsa208sha256_ll_wrong_types():
+    passwd = b"The quick brown fox jumps over the lazy dog."
+    salt = b"ef537f25c895bfa782526529a9b63d97"
+    scrypt_ll = nacl.bindings.crypto_pwhash_scryptsalsa208sha256_ll
+    # type safety: mypy can spot these errors, but we want to spot them at runtime too.
+    with pytest.raises(exc.TypeError):
+        scrypt_ll(bytearray(passwd), salt, 1024, 8, 1)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        scrypt_ll(passwd, bytearray(salt), 1024, 8, 1)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        scrypt_ll(passwd, salt, 1024.0, 8, 1)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        scrypt_ll(passwd, salt, 1024, 8.0, 1)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        scrypt_ll(passwd, salt, 1024, 8, 1.0)  # type: ignore[arg-type]
+
+
 @pytest.mark.skipif(
     nacl.pwhash.scrypt.AVAILABLE, reason="Requires minimal build of libsodium"
 )

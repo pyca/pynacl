@@ -9,6 +9,9 @@ Unreleased
   now target Apple silicon (macOS 11 or later).
 * **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
   and run tests only for the latest PyPy version (currently PyPy 3.12).
+* Type checks in the ``crypto_box`` and ``crypto_pwhash`` bindings and in
+  ``SealedBox.decrypt`` now raise ``nacl.exceptions.TypeError``, so they are
+  caught by ``except nacl.exceptions.CryptoError``.
 
 1.6.2 (2026-01-01)
 ------------------

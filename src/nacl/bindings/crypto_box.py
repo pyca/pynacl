@@ -66,7 +66,9 @@ def crypto_box_seed_keypair(seed: bytes) -> tuple[bytes, bytes]:
     :param seed: bytes
     :rtype: (bytes(public_key), bytes(secret_key))
     """
-    ensure(isinstance(seed, bytes), "seed must be bytes", raising=TypeError)
+    ensure(
+        isinstance(seed, bytes), "seed must be bytes", raising=exc.TypeError
+    )
 
     if len(seed) != crypto_box_SEEDBYTES:
         raise exc.ValueError("Invalid seed")
@@ -390,11 +392,13 @@ def crypto_box_seal(message: bytes, pk: bytes) -> bytes:
     ensure(
         isinstance(message, bytes),
         "input message must be bytes",
-        raising=TypeError,
+        raising=exc.TypeError,
     )
 
     ensure(
-        isinstance(pk, bytes), "public key must be bytes", raising=TypeError
+        isinstance(pk, bytes),
+        "public key must be bytes",
+        raising=exc.TypeError,
     )
 
     if len(pk) != crypto_box_PUBLICKEYBYTES:
@@ -428,15 +432,19 @@ def crypto_box_seal_open(ciphertext: bytes, pk: bytes, sk: bytes) -> bytes:
     ensure(
         isinstance(ciphertext, bytes),
         "input ciphertext must be bytes",
-        raising=TypeError,
+        raising=exc.TypeError,
     )
 
     ensure(
-        isinstance(pk, bytes), "public key must be bytes", raising=TypeError
+        isinstance(pk, bytes),
+        "public key must be bytes",
+        raising=exc.TypeError,
     )
 
     ensure(
-        isinstance(sk, bytes), "secret key must be bytes", raising=TypeError
+        isinstance(sk, bytes),
+        "secret key must be bytes",
+        raising=exc.TypeError,
     )
 
     if len(pk) != crypto_box_PUBLICKEYBYTES:
