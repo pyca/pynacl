@@ -248,3 +248,29 @@ def test_variants_str_msg(construction: bytes):
     aad = None
     with pytest.raises(exc.TypeError):
         c.encrypt("", aad, nonce, key)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "construction",
+    [
+        b"chacha20-poly1305-old",
+        b"chacha20-poly1305",
+        b"xchacha20-poly1305",
+        b"aegis256",
+        b"aegis128l",
+        b"aes256gcm",
+    ],
+)
+def test_variants_short_ciphertext(construction: bytes):
+    c = _getconstruction(construction)
+    nonce = b"\x00" * c.NPUB
+    key = b"\x00" * c.KEYBYTES
+    # Encrypting an empty message returns exactly the authentication tag,
+    # which is the shortest ciphertext the construction can produce.
+    abytes = len(c.encrypt(b"", None, nonce, key))
+    for clen in (0, 1, abytes - 1):
+        with pytest.raises(exc.ValueError):
+            c.decrypt(b"\x00" * clen, None, nonce, key)
+    # A tag-sized ciphertext is long enough to reach authentication.
+    with pytest.raises(exc.CryptoError):
+        c.decrypt(b"\x00" * abytes, None, nonce, key)
