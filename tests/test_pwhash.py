@@ -387,6 +387,54 @@ def test_scrypt_kdf_wrong_salt_length(
         nacl.pwhash.scrypt.kdf(size, password, salt, opslimit, memlimit)
 
 
+@pytest.mark.skipif(
+    not nacl.pwhash.scrypt.AVAILABLE, reason="Requires full build of libsodium"
+)
+@pytest.mark.parametrize(
+    "size",
+    [
+        nacl.pwhash.scrypt.BYTES_MIN - 1,
+        1,
+        0,
+        nacl.pwhash.scrypt.BYTES_MAX + 1,
+    ],
+)
+def test_scrypt_kdf_wrong_size(size: int):
+    with pytest.raises(exc.ValueError):
+        nacl.pwhash.scrypt.kdf(
+            size,
+            b"The quick brown fox jumps over the lazy dog.",
+            b"ef537f25c895bfa782526529a9b63d97",
+        )
+
+
+@pytest.mark.skipif(
+    not nacl.pwhash.scrypt.AVAILABLE, reason="Requires full build of libsodium"
+)
+@pytest.mark.parametrize(
+    "memlimit",
+    [
+        nacl.pwhash.scrypt.MEMLIMIT_MIN - 1,
+        2**20,
+        0,
+        nacl.pwhash.scrypt.MEMLIMIT_MAX + 1,
+    ],
+)
+def test_scrypt_wrong_memlimit(memlimit: int):
+    with pytest.raises(exc.ValueError):
+        nacl.pwhash.scrypt.kdf(
+            32,
+            b"The quick brown fox jumps over the lazy dog.",
+            b"ef537f25c895bfa782526529a9b63d97",
+            memlimit=memlimit,
+        )
+    with pytest.raises(exc.ValueError):
+        nacl.pwhash.scrypt.str(
+            b"The quick brown fox jumps over the lazy dog.",
+            memlimit=memlimit,
+        )
+
+
 @pytest.mark.parametrize(
     ("opslimit", "memlimit", "n", "r", "p"),
     [

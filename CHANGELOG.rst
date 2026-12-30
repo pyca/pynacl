@@ -9,6 +9,11 @@ Unreleased
   now target Apple silicon (macOS 11 or later).
 * **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
   and run tests only for the latest PyPy version (currently PyPy 3.12).
+* **BACKWARDS INCOMPATIBLE:** ``nacl.pwhash.scrypt.kdf`` and
+  ``nacl.pwhash.scrypt.str`` now reject a ``memlimit`` outside
+  ``MEMLIMIT_MIN``/``MEMLIMIT_MAX``, and ``nacl.pwhash.scrypt.kdf`` rejects a
+  derived key ``size`` outside ``BYTES_MIN``/``BYTES_MAX``. These bounds were
+  already documented but not enforced.
 
 1.6.2 (2026-01-01)
 ------------------

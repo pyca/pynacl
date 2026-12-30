@@ -230,6 +230,19 @@ def _check_memory_occupation(
     )
 
 
+def _check_scrypt_memlimit(memlimit: int) -> None:
+    if memlimit < crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_MIN:
+        raise exc.ValueError(
+            "memlimit must be at least "
+            f"{crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_MIN} bytes"
+        )
+    elif memlimit > crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_MAX:
+        raise exc.ValueError(
+            "memlimit must be at most "
+            f"{crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_MAX} bytes"
+        )
+
+
 def nacl_bindings_pick_scrypt_params(
     opslimit: int, memlimit: int
 ) -> tuple[int, int, int]:
@@ -348,6 +361,8 @@ def crypto_pwhash_scryptsalsa208sha256_str(
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    _check_scrypt_memlimit(memlimit)
 
     buf = ffi.new("char[]", SCRYPT_STRBYTES)
 
