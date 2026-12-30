@@ -15,6 +15,7 @@
 
 import nacl.exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 has_crypto_shorthash_siphashx24 = bool(
@@ -41,6 +42,8 @@ def crypto_shorthash_siphash24(data: bytes, key: bytes) -> bytes:
                 :py:data:`.KEYBYTES` (16)
     :type key: bytes
     """
+    check_buffer_lengths(data, key)
+
     if len(key) != KEYBYTES:
         raise exc.ValueError(f"Key length must be exactly {KEYBYTES} bytes")
     digest = ffi.new("unsigned char[]", BYTES)
@@ -66,6 +69,8 @@ def crypto_shorthash_siphashx24(data: bytes, key: bytes) -> bytes:
         "Not available in minimal build",
         raising=exc.UnavailableError,
     )
+
+    check_buffer_lengths(data, key)
 
     if len(key) != XKEYBYTES:
         raise exc.ValueError(f"Key length must be exactly {XKEYBYTES} bytes")

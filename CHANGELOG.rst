@@ -9,6 +9,9 @@ Unreleased
   now target Apple silicon (macOS 11 or later).
 * **BACKWARDS INCOMPATIBLE:** Dropped PyPy 3.11 from CI. We now build wheels
   and run tests only for the latest PyPy version (currently PyPy 3.12).
+* ``nacl.bindings`` now rejects a ``bytes`` subclass whose ``__len__``
+  disagrees with the buffer it wraps, rather than passing the reported
+  length to libsodium.
 
 1.6.2 (2026-01-01)
 ------------------

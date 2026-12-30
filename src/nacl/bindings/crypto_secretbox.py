@@ -15,6 +15,7 @@
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 crypto_secretbox_KEYBYTES: int = lib.crypto_secretbox_keybytes()
@@ -37,6 +38,8 @@ def crypto_secretbox(message: bytes, nonce: bytes, key: bytes) -> bytes:
     :param key: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, nonce, key)
+
     if len(key) != crypto_secretbox_KEYBYTES:
         raise exc.ValueError("Invalid key")
 
@@ -65,6 +68,8 @@ def crypto_secretbox_open(
     :param key: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, nonce, key)
+
     if len(key) != crypto_secretbox_KEYBYTES:
         raise exc.ValueError("Invalid key")
 
@@ -95,6 +100,8 @@ def crypto_secretbox_easy(message: bytes, nonce: bytes, key: bytes) -> bytes:
     :param key: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(message, nonce, key)
+
     if len(key) != crypto_secretbox_KEYBYTES:
         raise exc.ValueError("Invalid key")
 
@@ -125,6 +132,8 @@ def crypto_secretbox_open_easy(
     :param key: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(ciphertext, nonce, key)
+
     if len(key) != crypto_secretbox_KEYBYTES:
         raise exc.ValueError("Invalid key")
 

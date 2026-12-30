@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, NoReturn
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 if TYPE_CHECKING:
@@ -126,6 +127,8 @@ def generichash_blake2b_salt_personal(
     :rtype: bytes
     """
 
+    check_buffer_lengths(data, key, salt, person)
+
     _checkparams(digest_size, key, salt, person)
 
     ensure(
@@ -208,6 +211,8 @@ def generichash_blake2b_init(
     :rtype: object
     """
 
+    check_buffer_lengths(key, salt, person)
+
     _checkparams(digest_size, key, salt, person)
 
     state = Blake2State(digest_size)
@@ -236,6 +241,8 @@ def generichash_blake2b_update(state: Blake2State, data: bytes) -> None:
     :param data:
     :type data: bytes
     """
+
+    check_buffer_lengths(data)
 
     ensure(
         isinstance(state, Blake2State),

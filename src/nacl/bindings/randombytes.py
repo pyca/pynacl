@@ -15,6 +15,7 @@
 
 from nacl import exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 
 randombytes_SEEDBYTES: int = lib.randombytes_seedbytes()
 
@@ -41,6 +42,8 @@ def randombytes_buf_deterministic(size: int, seed: bytes) -> bytes:
     :param seed: bytes
     :rtype: bytes
     """
+    check_buffer_lengths(seed)
+
     if len(seed) != randombytes_SEEDBYTES:
         raise exc.TypeError(
             "Deterministic random bytes must be generated from 32 bytes"

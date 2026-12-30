@@ -1037,3 +1037,63 @@ def test_scalarmult_ed25519_unavailable():
         c.crypto_scalarmult_ed25519(zero, zero)
     with pytest.raises(UnavailableError):
         c.crypto_scalarmult_ed25519_noclamp(zero, zero)
+
+
+class OverstatedBytes(bytes):
+    """A bytes subclass whose ``__len__`` exceeds the buffer it wraps."""
+
+    def __len__(self) -> int:
+        return 64
+
+
+class PlainBytes(bytes):
+    """A bytes subclass that reports its real length, like SignedMessage."""
+
+
+def test_bindings_reject_overstated_length():
+    short = OverstatedBytes(b"A")
+    nonce = b"\x00" * 24
+    key = b"\x00" * 32
+
+    with pytest.raises(TypeError):
+        c.crypto_hash(short)
+    with pytest.raises(TypeError):
+        c.crypto_hash_sha256(short)
+    with pytest.raises(TypeError):
+        c.crypto_hash_sha512(short)
+    with pytest.raises(TypeError):
+        c.sodium_pad(short, 16)
+    with pytest.raises(TypeError):
+        c.sodium_unpad(short, 16)
+    with pytest.raises(TypeError):
+        c.sodium_increment(short)
+    with pytest.raises(TypeError):
+        c.sodium_memcmp(short, b"A")
+    with pytest.raises(TypeError):
+        c.crypto_secretbox_easy(b"message", nonce, short)
+    with pytest.raises(TypeError):
+        c.crypto_box_beforenm(short, key)
+    with pytest.raises(TypeError):
+        c.crypto_sign(short, c.crypto_sign_keypair()[1])
+    with pytest.raises(TypeError):
+        c.crypto_generichash_blake2b_salt_personal(short)
+    with pytest.raises(TypeError):
+        c.crypto_shorthash_siphash24(short, b"\x00" * 16)
+    with pytest.raises(TypeError):
+        c.crypto_aead_xchacha20poly1305_ietf_encrypt(short, None, nonce, key)
+    with pytest.raises(TypeError):
+        c.crypto_secretstream_xchacha20poly1305_init_push(
+            c.crypto_secretstream_xchacha20poly1305_state(), short
+        )
+    with pytest.raises(TypeError):
+        c.randombytes_buf_deterministic(8, short)
+    with pytest.raises(TypeError):
+        c.crypto_pwhash_str_verify(short, b"password")
+
+
+def test_bindings_accept_well_behaved_bytes_subclass():
+    msg = PlainBytes(b"message")
+
+    assert c.crypto_hash_sha256(msg) == c.crypto_hash_sha256(b"message")
+    assert c.sodium_pad(msg, 16) == c.sodium_pad(b"message", 16)
+    assert c.sodium_memcmp(msg, b"message")

@@ -14,6 +14,7 @@
 
 import nacl.exceptions as exc
 from nacl._sodium import ffi, lib
+from nacl.bindings._buffers import check_buffer_lengths
 from nacl.exceptions import ensure
 
 
@@ -21,6 +22,8 @@ def sodium_memcmp(inp1: bytes, inp2: bytes) -> bool:
     """
     Compare contents of two memory regions in constant time
     """
+    check_buffer_lengths(inp1, inp2)
+
     ensure(isinstance(inp1, bytes), raising=exc.TypeError)
     ensure(isinstance(inp2, bytes), raising=exc.TypeError)
 
@@ -50,6 +53,8 @@ def sodium_pad(s: bytes, blocksize: int) -> bytes:
     :return: padded string
     :rtype: bytes
     """
+    check_buffer_lengths(s)
+
     ensure(isinstance(s, bytes), raising=exc.TypeError)
     ensure(isinstance(blocksize, int), raising=exc.TypeError)
     if blocksize <= 0:
@@ -75,6 +80,8 @@ def sodium_unpad(s: bytes, blocksize: int) -> bytes:
     :return: unpadded string
     :rtype: bytes
     """
+    check_buffer_lengths(s)
+
     ensure(isinstance(s, bytes), raising=exc.TypeError)
     ensure(isinstance(blocksize, int), raising=exc.TypeError)
     s_len = len(s)
@@ -98,6 +105,8 @@ def sodium_increment(inp: bytes) -> bytes:
     :rtype: bytes
 
     """
+    check_buffer_lengths(inp)
+
     ensure(isinstance(inp, bytes), raising=exc.TypeError)
 
     ln = len(inp)
@@ -125,6 +134,8 @@ def sodium_add(a: bytes, b: bytes) -> bytes:
              the integer value of ``(to_int(a) + to_int(b)) mod 2^(8*len(a))``
     :rtype: bytes
     """
+    check_buffer_lengths(a, b)
+
     ensure(isinstance(a, bytes), raising=exc.TypeError)
     ensure(isinstance(b, bytes), raising=exc.TypeError)
     ln = len(a)
