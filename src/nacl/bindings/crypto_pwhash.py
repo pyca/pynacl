@@ -296,12 +296,12 @@ def crypto_pwhash_scryptsalsa208sha256_ll(
         raising=exc.UnavailableError,
     )
 
-    ensure(isinstance(n, int), raising=TypeError)
-    ensure(isinstance(r, int), raising=TypeError)
-    ensure(isinstance(p, int), raising=TypeError)
+    ensure(isinstance(n, int), raising=exc.TypeError)
+    ensure(isinstance(r, int), raising=exc.TypeError)
+    ensure(isinstance(p, int), raising=exc.TypeError)
 
-    ensure(isinstance(passwd, bytes), raising=TypeError)
-    ensure(isinstance(salt, bytes), raising=TypeError)
+    ensure(isinstance(passwd, bytes), raising=exc.TypeError)
+    ensure(isinstance(salt, bytes), raising=exc.TypeError)
 
     _check_memory_occupation(n, r, p, maxmem)
 
@@ -524,9 +524,9 @@ def crypto_pwhash_str_alg(
     :return: serialized derived key and parameters
     :rtype: bytes
     """
-    ensure(isinstance(opslimit, int), raising=TypeError)
-    ensure(isinstance(memlimit, int), raising=TypeError)
-    ensure(isinstance(passwd, bytes), raising=TypeError)
+    ensure(isinstance(opslimit, int), raising=exc.TypeError)
+    ensure(isinstance(memlimit, int), raising=exc.TypeError)
+    ensure(isinstance(passwd, bytes), raising=exc.TypeError)
 
     _check_argon2_limits_alg(opslimit, memlimit, alg)
 
@@ -557,8 +557,8 @@ def crypto_pwhash_str_verify(passwd_hash: bytes, passwd: bytes) -> bool:
     :return: success
     :rtype: boolean
     """
-    ensure(isinstance(passwd_hash, bytes), raising=TypeError)
-    ensure(isinstance(passwd, bytes), raising=TypeError)
+    ensure(isinstance(passwd_hash, bytes), raising=exc.TypeError)
+    ensure(isinstance(passwd, bytes), raising=exc.TypeError)
     ensure(
         len(passwd_hash) <= 127,
         "Hash must be at most 127 bytes long",

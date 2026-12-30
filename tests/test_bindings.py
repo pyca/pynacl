@@ -22,6 +22,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis.strategies import binary, integers
 
+import nacl.exceptions as exc
 from nacl import bindings as c
 from nacl.exceptions import BadSignatureError, CryptoError, UnavailableError
 from nacl.utils import random
@@ -398,14 +399,19 @@ def test_box_seal_wrong_lengths():
 
 def test_box_seal_wrong_types():
     A_pubkey, A_secretkey = c.crypto_box_keypair()
+    seed = c.randombytes(c.crypto_box_SEEDBYTES)
     # type safety: mypy can spot these errors, but we want to spot them at runtime too.
-    with pytest.raises(TypeError):
+    with pytest.raises(exc.TypeError):
+        c.crypto_box_seed_keypair(bytearray(seed))  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
+        c.crypto_box_seal(bytearray(b"abc"), A_pubkey)  # type: ignore[arg-type]
+    with pytest.raises(exc.TypeError):
         c.crypto_box_seal(b"abc", {})  # type: ignore[arg-type]
-    with pytest.raises(TypeError):
+    with pytest.raises(exc.TypeError):
         c.crypto_box_seal_open(b"abc", None, A_secretkey)  # type: ignore[arg-type]
-    with pytest.raises(TypeError):
+    with pytest.raises(exc.TypeError):
         c.crypto_box_seal_open(b"abc", A_pubkey, None)  # type: ignore[arg-type]
-    with pytest.raises(TypeError):
+    with pytest.raises(exc.TypeError):
         c.crypto_box_seal_open(None, A_pubkey, A_secretkey)  # type: ignore[arg-type]
 
 

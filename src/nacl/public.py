@@ -425,7 +425,7 @@ class SealedBox(encoding.Encodable, StringFixer, Generic[_Key]):
         ciphertext = encoder.decode(ciphertext)
 
         if self._private_key is None:
-            raise TypeError(
+            raise exc.TypeError(
                 "SealedBoxes created with a public key cannot decrypt"
             )
         plaintext = nacl.bindings.crypto_box_seal_open(

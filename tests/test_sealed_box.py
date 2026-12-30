@@ -19,8 +19,8 @@ import binascii
 
 import pytest
 
+import nacl.exceptions as exc
 from nacl.encoding import HexEncoder
-from nacl.exceptions import CryptoError
 from nacl.public import PrivateKey, PublicKey, SealedBox
 
 from .utils import check_type_error, read_crypto_test_vectors
@@ -129,7 +129,7 @@ def test_sealed_box_public_key_cannot_decrypt(
     pubalice_decoded = PublicKey(pubalice, encoder=HexEncoder)
 
     box = SealedBox(pubalice_decoded)
-    with pytest.raises(TypeError):
+    with pytest.raises(exc.TypeError):
         # Type safety: mypy spots that you can't decrypt with a public key, but we
         # want to detect this at runtime too.
         box.decrypt(  # type: ignore[misc]
@@ -157,5 +157,5 @@ def test_sealed_box_too_short_msg():
     dec_box = SealedBox(k)
 
     msg = enc_box.encrypt(empty_plaintext)
-    with pytest.raises(CryptoError):
+    with pytest.raises(exc.CryptoError):
         dec_box.decrypt(msg[:-1])
