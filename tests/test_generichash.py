@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import binascii
 import copy
+import hashlib
 import json
 import os
 from typing import AnyStr
@@ -238,6 +239,14 @@ def test_blake2_descriptors_presence():
     assert h.name == "blake2b"
     assert h.block_size == 128
     assert h.digest_size == 32  # this is the default digest_size
+
+
+def test_blake2_size_limits_match_hashlib():
+    ours, stdlib = nacl.hashlib.blake2b, hashlib.blake2b
+    assert ours.MAX_DIGEST_SIZE == stdlib.MAX_DIGEST_SIZE
+    assert ours.MAX_KEY_SIZE == stdlib.MAX_KEY_SIZE
+    assert ours.SALT_SIZE == stdlib.SALT_SIZE
+    assert ours.PERSON_SIZE == stdlib.PERSON_SIZE
 
 
 def test_blake2_digest_size_descriptor_coherence():
