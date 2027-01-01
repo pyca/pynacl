@@ -54,6 +54,7 @@ def sodium_pad(s: bytes, blocksize: int) -> bytes:
     ensure(isinstance(blocksize, int), raising=exc.TypeError)
     if blocksize <= 0:
         raise exc.ValueError
+    s = ffi.from_buffer(s)
     s_len = len(s)
     m_len = s_len + blocksize
     buf = ffi.new("unsigned char []", m_len)

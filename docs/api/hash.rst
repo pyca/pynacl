@@ -7,7 +7,8 @@ nacl.hash
 
     Hashes ``message`` with SHA256.
 
-    :param bytes message: The message to hash.
+    :param message: The message to hash.
+    :type message: :term:`bytes-like object`
     :param encoder: A class that is able to encode the hashed message.
     :return bytes: The hashed message.
 
@@ -15,7 +16,8 @@ nacl.hash
 
     Hashes ``message`` with SHA512.
 
-    :param bytes message: The message to hash.
+    :param message: The message to hash.
+    :type message: :term:`bytes-like object`
     :param encoder: A class that is able to encode the hashed message.
     :return bytes: The hashed message.
 

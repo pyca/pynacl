@@ -275,7 +275,8 @@ Reference
             Give your nonces a different prefix, or have one side use an odd
             counter and one an even counter. Just make sure they are different.
 
-        :param bytes plaintext: The plaintext message to encrypt.
+        :param plaintext: The plaintext message to encrypt.
+        :type plaintext: :term:`bytes-like object`
         :param bytes nonce: The nonce to use in the encryption.
         :param encoder:  A class that is able to decode the ciphertext.
 

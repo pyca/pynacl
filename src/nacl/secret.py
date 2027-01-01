@@ -77,7 +77,7 @@ class SecretBox(encoding.Encodable, StringFixer):
 
     def encrypt(
         self,
-        plaintext: bytes,
+        plaintext: bytes | bytearray | memoryview,
         nonce: bytes | None = None,
         encoder: encoding.Encoder = encoding.RawEncoder,
     ) -> EncryptedMessage:
@@ -92,7 +92,8 @@ class SecretBox(encoding.Encodable, StringFixer):
             Give your nonces a different prefix, or have one side use an odd
             counter and one an even counter. Just make sure they are different.
 
-        :param plaintext: [:class:`bytes`] The plaintext message to encrypt
+        :param plaintext: [:term:`bytes-like object`] The plaintext message to
+            encrypt
         :param nonce: [:class:`bytes`] The nonce to use in the encryption
         :param encoder: The encoder to use to encode the ciphertext
         :rtype: [:class:`nacl.utils.EncryptedMessage`]
