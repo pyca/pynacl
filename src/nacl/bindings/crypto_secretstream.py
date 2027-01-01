@@ -70,7 +70,7 @@ class crypto_secretstream_xchacha20poly1305_state:
 
     """
 
-    __slots__ = ["rawbuf", "statebuf", "tagbuf"]
+    __slots__ = ["initialized", "rawbuf", "statebuf", "tagbuf"]
 
     def __init__(self) -> None:
         """Initialize a clean state object."""
@@ -80,6 +80,7 @@ class crypto_secretstream_xchacha20poly1305_state:
             crypto_secretstream_xchacha20poly1305_STATEBYTES,
         )
 
+        self.initialized: bool = False
         self.rawbuf: ByteString | None = None
         self.tagbuf: ByteString | None = None
 
@@ -125,6 +126,8 @@ def crypto_secretstream_xchacha20poly1305_init_push(
     )
     ensure(rc == 0, "Unexpected failure", raising=exc.RuntimeError)
 
+    state.initialized = True
+
     return ffi.buffer(headerbuf)[:]
 
 
@@ -157,6 +160,14 @@ def crypto_secretstream_xchacha20poly1305_push(
         isinstance(state, crypto_secretstream_xchacha20poly1305_state),
         "State must be a crypto_secretstream_xchacha20poly1305_state object",
         raising=exc.TypeError,
+    )
+    ensure(
+        state.initialized,
+        (
+            "State must be initialized using "
+            "crypto_secretstream_xchacha20poly1305_init_push"
+        ),
+        raising=exc.ValueError,
     )
     ensure(isinstance(m, bytes), "Message is not bytes", raising=exc.TypeError)
     ensure(
@@ -246,6 +257,8 @@ def crypto_secretstream_xchacha20poly1305_init_pull(
         state.statebuf, header, key
     )
     ensure(rc == 0, "Unexpected failure", raising=exc.RuntimeError)
+
+    state.initialized = True
 
 
 def crypto_secretstream_xchacha20poly1305_pull(
@@ -355,5 +368,10 @@ def crypto_secretstream_xchacha20poly1305_rekey(
         isinstance(state, crypto_secretstream_xchacha20poly1305_state),
         "State must be a crypto_secretstream_xchacha20poly1305_state object",
         raising=exc.TypeError,
+    )
+    ensure(
+        state.initialized,
+        "State must be initialized before rekeying",
+        raising=exc.ValueError,
     )
     lib.crypto_secretstream_xchacha20poly1305_rekey(state.statebuf)
